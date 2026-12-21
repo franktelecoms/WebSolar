@@ -1,283 +1,245 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Monitorización FusionSolar</title>
-  <style>
-    :root {
-      --bg: #0f172a;
-      --card: #1e293b;
-      --border: #334155;
-      --text: #f8fafc;
-      --muted: #94a3b8;
-      --accent: #38bdf8;
-      --success: #22c55e;
-      --warning: #f59e0b;
-      --danger: #ef4444;
-    }
-    * { box-sizing: border-box; margin: 0; padding: 0; }
-    body {
-      font-family: system-ui, -apple-system, sans-serif;
-      background: var(--bg);
-      color: var(--text);
-      padding: 20px;
-      line-height: 1.5;
-    }
-    .container { max-width: 1200px; margin: 0 auto; }
-    header {
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: space-between;
-      align-items: center;
-      gap: 15px;
-      padding-bottom: 20px;
-      border-bottom: 1px solid var(--border);
-      margin-bottom: 24px;
-    }
-    h1 { font-size: 1.5rem; color: var(--accent); }
-    .controls { display: flex; align-items: center; gap: 12px; }
-    .badge {
-      padding: 4px 10px;
-      border-radius: 999px;
-      font-size: 0.8rem;
-      background: var(--card);
-      border: 1px solid var(--border);
-      color: var(--muted);
-    }
-    button {
-      background: var(--accent);
-      color: #0f172a;
-      border: none;
-      padding: 8px 16px;
-      border-radius: 6px;
-      font-weight: 600;
-      cursor: pointer;
-    }
-    button:disabled { opacity: 0.5; cursor: not-allowed; }
-    .status-msg {
-      padding: 14px;
-      border-radius: 8px;
-      background: var(--card);
-      border: 1px solid var(--border);
-      margin-bottom: 20px;
-    }
-    .status-error { border-color: var(--danger); color: #fca5a5; }
-    .grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
-      gap: 16px;
-      margin-bottom: 28px;
-    }
-    .card {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 18px;
-    }
-    .card h3 { font-size: 0.85rem; color: var(--muted); margin-bottom: 6px; }
-    .card .value { font-size: 1.6rem; font-weight: 700; }
-    section { margin-bottom: 30px; }
-    h2 { font-size: 1.15rem; margin-bottom: 12px; color: var(--text); }
-    .table-wrap {
-      overflow-x: auto;
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-    }
-    table { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
-    th, td {
-      padding: 12px 14px;
-      text-align: left;
-      border-bottom: 1px solid var(--border);
-    }
-    th { color: var(--muted); font-weight: 600; background: rgba(15, 23, 42, 0.4); }
-    tr:last-child td { border-bottom: none; }
-    .pill-ok { color: var(--success); font-weight: 600; }
-    .pill-warn { color: var(--warning); font-weight: 600; }
-  </style>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Monitorización FusionSolar</title>
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+        body { background-color: #f3f4f6; color: #1f2937; padding: 24px; }
+        .container { max-width: 1400px; margin: 0 auto; }
+        
+        .header {
+            display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 15px;
+            background: white; padding: 20px 28px; border-radius: 12px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.06); margin-bottom: 24px;
+        }
+        .header h1 { font-size: 1.5rem; color: #111827; margin-bottom: 4px; }
+        .status-text { font-size: 0.9rem; color: #6b7280; }
+        .status-badge {
+            display: inline-block; padding: 4px 10px; border-radius: 999px;
+            font-size: 0.8rem; font-weight: 600; background: #fee2e2; color: #b91c1c; margin-right: 8px;
+        }
+        .status-badge.connected { background: #dcfce7; color: #15803d; }
+        
+        .actions { display: flex; gap: 10px; align-items: center; }
+        .btn {
+            background: #2563eb; color: white; border: none; padding: 10px 18px;
+            border-radius: 8px; font-weight: 600; cursor: pointer; text-decoration: none;
+            font-size: 0.9rem; transition: background 0.2s; display: inline-flex; align-items: center; gap: 6px;
+        }
+        .btn:hover { background: #1d4ed8; }
+        .btn-mapa { background: #16a34a; }
+        .btn-mapa:hover { background: #15803d; }
+
+        .kpis {
+            display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 18px; margin-bottom: 28px;
+        }
+        .kpi-card {
+            background: white; padding: 20px; border-radius: 12px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.05); border-left: 4px solid #2563eb;
+        }
+        .kpi-card h3 { font-size: 0.88rem; color: #6b7280; font-weight: 600; margin-bottom: 8px; }
+        .kpi-card .val { font-size: 1.6rem; font-weight: 700; color: #111827; }
+
+        .section {
+            background: white; padding: 22px 26px; border-radius: 12px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.05); margin-bottom: 24px; overflow-x: auto;
+        }
+        .section h2 { font-size: 1.15rem; color: #111827; margin-bottom: 16px; }
+        table { width: 100%; border-collapse: collapse; text-align: left; font-size: 0.9rem; }
+        th { background: #f9fafb; color: #4b5563; font-weight: 600; padding: 12px 14px; border-bottom: 2px solid #e5e7eb; }
+        td { padding: 12px 14px; border-bottom: 1px solid #f3f4f6; color: #374151; }
+        tr:hover td { background: #f9fafb; }
+        .empty { text-align: center; color: #9ca3af; padding: 24px; }
+        .badge-sev { padding: 3px 8px; border-radius: 6px; font-size: 0.8rem; font-weight: 600; }
+        .sev-err { background: #fee2e2; color: #b91c1c; }
+        .sev-warn { background: #fef3c7; color: #b45309; }
+    </style>
 </head>
 <body>
-  <div class="container">
-    <header>
-      <div>
-        <h1>Panel Solar FusionSolar</h1>
-        <small id="last-update" style="color: var(--muted);">Esperando datos...</small>
-      </div>
-      <div class="controls">
-        <span id="source-badge" class="badge">Sin conectar</span>
-        <button id="btn-refresh" onclick="cargarDatos(true)">Actualizar ahora</button>
-      </div>
-    </header>
+    <div class="container">
+        <div class="header">
+            <div>
+                <h1>Panel Solar FusionSolar</h1>
+                <p class="status-text" id="ultima-actualizacion">Esperando datos...</p>
+                <div style="margin-top: 8px;">
+                    <span class="status-badge" id="estado-conexion">Sin conectar</span>
+                    <span class="status-text" id="mensaje-api">Conectando con la API de FusionSolar...</span>
+                </div>
+            </div>
+            <div class="actions">
+                <a href="/mapa" class="btn btn-mapa">🗺️ Ver Mapa Comarcal</a>
+                <button class="btn" onclick="cargarDatos(true)">Actualizar ahora</button>
+            </div>
+        </div>
 
-    <div id="status-box" class="status-msg">Conectando con la API de FusionSolar...</div>
+        <div class="kpis">
+            <div class="kpi-card">
+                <h3>Plantas activas</h3>
+                <div class="val" id="kpi-plantas">-</div>
+            </div>
+            <div class="kpi-card" style="border-left-color: #16a34a;">
+                <h3>Energía hoy (kWh)</h3>
+                <div class="val" id="kpi-hoy">-</div>
+            </div>
+            <div class="kpi-card" style="border-left-color: #0891b2;">
+                <h3>Energía total (kWh)</h3>
+                <div class="val" id="kpi-total">-</div>
+            </div>
+            <div class="kpi-card" style="border-left-color: #dc2626;">
+                <h3>Alarmas (7 días)</h3>
+                <div class="val" id="kpi-alarmas">-</div>
+            </div>
+        </div>
 
-    <div class="grid" id="kpi-grid">
-      <div class="card"><h3>Plantas activas</h3><div class="value" id="kpi-plantas">-</div></div>
-      <div class="card"><h3>Energía hoy (kWh)</h3><div class="value" id="kpi-dia">-</div></div>
-      <div class="card"><h3>Energía total (kWh)</h3><div class="value" id="kpi-total">-</div></div>
-      <div class="card"><h3>Alarmas (7 días)</h3><div class="value" id="kpi-alarmas">-</div></div>
+        <div class="section">
+            <h2>Plantas Fotovoltaicas</h2>
+            <table>
+                <thead>
+                    <tr>
+                        <th>Nombre</th>
+                        <th>Código</th>
+                        <th>Capacidad (kW)</th>
+                        <th>Hoy (kWh)</th>
+                        <th>Mes (kWh)</th>
+                        <th>Total (kWh)</th>
+                    </tr>
+                </thead>
+                <tbody id="tabla-plantas">
+                    <tr><td colspan="6" class="empty">Sin datos</td></tr>
+                </tbody>
+            </table>
+        </div>
+
+        <div class="section">
+            <h2>Inventario de Equipos</h2>
+            <table>
+                <thead>
+                    <tr>
+                        <th>Nombre</th>
+                        <th>Modelo</th>
+                        <th>Nº Serie (SN)</th>
+                        <th>Tipo ID</th>
+                        <th>Planta</th>
+                    </tr>
+                </thead>
+                <tbody id="tabla-equipos">
+                    <tr><td colspan="5" class="empty">Sin datos</td></tr>
+                </tbody>
+            </table>
+        </div>
+
+        <div class="section">
+            <h2>Alarmas Recientes (Últimos 7 días)</h2>
+            <table>
+                <thead>
+                    <tr>
+                        <th>Planta</th>
+                        <th>Equipo</th>
+                        <th>Alarma</th>
+                        <th>Severidad</th>
+                    </tr>
+                </thead>
+                <tbody id="tabla-alarmas">
+                    <tr><td colspan="4" class="empty">Sin alarmas</td></tr>
+                </tbody>
+            </table>
+        </div>
     </div>
 
-    <section>
-      <h2>Plantas Fotovoltaicas</h2>
-      <div class="table-wrap">
-        <table>
-          <thead>
-            <tr>
-              <th>Nombre</th>
-              <th>Código</th>
-              <th>Capacidad (kW)</th>
-              <th>Hoy (kWh)</th>
-              <th>Mes (kWh)</th>
-              <th>Total (kWh)</th>
-            </tr>
-          </thead>
-          <tbody id="tabla-plantas">
-            <tr><td colspan="6" style="color: var(--muted);">Sin datos</td></tr>
-          </tbody>
-        </table>
-      </div>
-    </section>
+    <script>
+        async function cargarDatos(forzar = false) {
+            const badge = document.getElementById("estado-conexion");
+            const msgApi = document.getElementById("mensaje-api");
+            msgApi.innerText = "Conectando con la API de FusionSolar...";
 
-    <section>
-      <h2>Inventario de Equipos</h2>
-      <div class="table-wrap">
-        <table>
-          <thead>
-            <tr>
-              <th>Nombre</th>
-              <th>Modelo</th>
-              <th>Nº Serie (SN)</th>
-              <th>Tipo ID</th>
-              <th>Planta</th>
-            </tr>
-          </thead>
-          <tbody id="tabla-equipos">
-            <tr><td colspan="5" style="color: var(--muted);">Sin datos</td></tr>
-          </tbody>
-        </table>
-      </div>
-    </section>
+            try {
+                const res = await fetch(`/api/datos?forzar=${forzar}`);
+                if (!res.ok) throw new Error(`HTTP ${res.status}`);
+                const data = await res.json();
 
-    <section>
-      <h2>Alarmas Recientes (Últimos 7 días)</h2>
-      <div class="table-wrap">
-        <table>
-          <thead>
-            <tr>
-              <th>Planta</th>
-              <th>Equipo</th>
-              <th>Alarma</th>
-              <th>Severidad</th>
-            </tr>
-          </thead>
-          <tbody id="tabla-alarmas">
-            <tr><td colspan="4" style="color: var(--muted);">Sin alarmas</td></tr>
-          </tbody>
-        </table>
-      </div>
-    </section>
-  </div>
+                badge.innerText = "Conectado";
+                badge.classList.add("connected");
+                msgApi.innerText = `Datos cargados (${data.fuente})`;
+                document.getElementById("ultima-actualizacion").innerText = `Última actualización: ${data.ultima_actualizacion}`;
 
-  <script>
-    function fmt(val) {
-      if (val === null || val === undefined || val === "") return "-";
-      const num = Number(val);
-      return isNaN(num) ? val : num.toLocaleString("es-ES", { maximumFractionDigits: 2 });
-    }
+                const plantas = data.plantas || [];
+                const equipos = data.equipos || [];
+                const alarmas = data.alarmas || [];
 
-    async function cargarDatos(forzar = false) {
-      const btn = document.getElementById("btn-refresh");
-      const statusBox = document.getElementById("status-box");
-      const badge = document.getElementById("source-badge");
+                // KPIs
+                document.getElementById("kpi-plantas").innerText = plantas.length;
+                const sumaHoy = plantas.reduce((acc, p) => acc + (parseFloat(p.day_power) || 0), 0);
+                const sumaTotal = plantas.reduce((acc, p) => acc + (parseFloat(p.total_power) || 0), 0);
+                document.getElementById("kpi-hoy").innerText = sumaHoy.toFixed(2);
+                document.getElementById("kpi-total").innerText = sumaTotal.toFixed(2);
+                document.getElementById("kpi-alarmas").innerText = alarmas.length;
 
-      btn.disabled = true;
-      statusBox.className = "status-msg";
-      statusBox.style.display = "block";
-      statusBox.textContent = forzar
-        ? "Consultando servidores de Huawei en tiempo real (puede tardar unos 15 segundos)..."
-        : "Cargando datos desde el servidor...";
+                // Tabla Plantas
+                const tbodyPlantas = document.getElementById("tabla-plantas");
+                if (plantas.length === 0) {
+                    tbodyPlantas.innerHTML = '<tr><td colspan="6" class="empty">Sin datos</td></tr>';
+                } else {
+                    tbodyPlantas.innerHTML = plantas.map(p => `
+                        <tr>
+                            <td><strong>${p.plantName || '-'}</strong></td>
+                            <td>${p.plantCode || '-'}</td>
+                            <td>${p.capacity ?? '-'}</td>
+                            <td>${p.day_power ?? '-'}</td>
+                            <td>${p.month_power ?? '-'}</td>
+                            <td>${p.total_power ?? '-'}</td>
+                        </tr>
+                    `).join("");
+                }
 
-      try {
-        const url = forzar ? "/api/datos?forzar=true" : "/api/datos";
-        const res = await fetch(url);
-        const data = await res.json();
+                // Tabla Equipos
+                const mapPlantas = {};
+                plantas.forEach(p => { mapPlantas[p.plantCode] = p.plantName; });
 
-        if (!res.ok) {
-          throw new Error(data.detail || `Error HTTP ${res.status}`);
+                const tbodyEquipos = document.getElementById("tabla-equipos");
+                if (equipos.length === 0) {
+                    tbodyEquipos.innerHTML = '<tr><td colspan="5" class="empty">Sin datos</td></tr>';
+                } else {
+                    tbodyEquipos.innerHTML = equipos.map(e => `
+                        <tr>
+                            <td><strong>${e.devName || '-'}</strong></td>
+                            <td>${e.model || e.invType || '-'}</td>
+                            <td>${e.esnCode || '-'}</td>
+                            <td>${e.devTypeId || '-'}</td>
+                            <td>${mapPlantas[e.stationCode] || e.stationCode || '-'}</td>
+                        </tr>
+                    `).join("");
+                }
+
+                // Tabla Alarmas
+                const tbodyAlarmas = document.getElementById("tabla-alarmas");
+                if (alarmas.length === 0) {
+                    tbodyAlarmas.innerHTML = '<tr><td colspan="4" class="empty">Sin alarmas</td></tr>';
+                } else {
+                    tbodyAlarmas.innerHTML = alarmas.map(a => {
+                        const esError = a.lev === 1 || a.severity === "Error";
+                        const textoSev = a.severity || (a.lev === 1 ? "Crítica" : "Aviso");
+                        return `
+                            <tr>
+                                <td>${a.stationName || '-'}</td>
+                                <td>${a.devName || '-'}</td>
+                                <td>${a.alarmName || '-'}</td>
+                                <td><span class="badge-sev ${esError ? 'sev-err' : 'sev-warn'}">${textoSev}</span></td>
+                            </tr>
+                        `;
+                    }).join("");
+                }
+
+            } catch (err) {
+                badge.innerText = "Error de conexión";
+                badge.classList.remove("connected");
+                msgApi.innerText = `No se pudieron obtener datos: ${err.message}`;
+            }
         }
 
-        statusBox.style.display = "none";
-        document.getElementById("last-update").textContent =
-          `Última actualización: ${data.ultima_actualizacion || "-"}`;
-        badge.textContent = `Fuente: ${data.fuente || "API"}`;
-
-        const plantas = data.plantas || [];
-        const equipos = data.equipos || [];
-        const alarmas = data.alarmas || [];
-
-        let energiaDia = 0;
-        let energiaTotal = 0;
-        plantas.forEach(p => {
-          energiaDia += Number(p.day_power || 0);
-          energiaTotal += Number(p.total_power || 0);
-        });
-
-        document.getElementById("kpi-plantas").textContent = plantas.length;
-        document.getElementById("kpi-dia").textContent = fmt(energiaDia);
-        document.getElementById("kpi-total").textContent = fmt(energiaTotal);
-        document.getElementById("kpi-alarmas").textContent = alarmas.length;
-
-        const tbodyPlantas = document.getElementById("tabla-plantas");
-        tbodyPlantas.innerHTML = plantas.length
-          ? plantas.map(p => `
-              <tr>
-                <td><strong>${p.plantName || p.stationName || "-"}</strong></td>
-                <td>${p.plantCode || "-"}</td>
-                <td>${fmt(p.capacity)}</td>
-                <td class="pill-ok">${fmt(p.day_power)}</td>
-                <td>${fmt(p.month_power)}</td>
-                <td>${fmt(p.total_power)}</td>
-              </tr>
-            `).join("")
-          : `<tr><td colspan="6" style="color: var(--muted);">No se encontraron plantas</td></tr>`;
-
-        const tbodyEquipos = document.getElementById("tabla-equipos");
-        tbodyEquipos.innerHTML = equipos.length
-          ? equipos.map(e => `
-              <tr>
-                <td>${e.devName || "-"}</td>
-                <td>${e.invType || e.model || "-"}</td>
-                <td>${e.esnCode || "-"}</td>
-                <td>${e.devTypeId || "-"}</td>
-                <td>${e.stationCode || "-"}</td>
-              </tr>
-            `).join("")
-          : `<tr><td colspan="5" style="color: var(--muted);">No se encontraron equipos</td></tr>`;
-
-        const tbodyAlarmas = document.getElementById("tabla-alarmas");
-        tbodyAlarmas.innerHTML = alarmas.length
-          ? alarmas.map(a => `
-              <tr>
-                <td>${a.stationName || a.stationCode || "-"}</td>
-                <td>${a.devName || "-"}</td>
-                <td class="pill-warn">${a.alarmName || "-"}</td>
-                <td>${a.lev || "-"}</td>
-              </tr>
-            `).join("")
-          : `<tr><td colspan="4" class="pill-ok">Sin alarmas registradas en los últimos 7 días</td></tr>`;
-
-      } catch (err) {
-        statusBox.className = "status-msg status-error";
-        statusBox.textContent = `Error al obtener datos: ${err.message}`;
-        badge.textContent = "Error";
-      } finally {
-        btn.disabled = false;
-      }
-    }
-
-    window.addEventListener("DOMContentLoaded", () => cargarDatos(false));
-  </script>
+        cargarDatos();
+    </script>
 </body>
 </html>
