@@ -69,6 +69,51 @@
             pointer-events: none;
         }
 
+        /* Panel resumen central superior en el hueco limpio del mapa */
+        .resumen-central {
+            position: absolute;
+            top: 23.5%;
+            left: 33.5%;
+            transform: translate(-50%, -50%);
+            z-index: 5;
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 8px 12px;
+            background: rgba(255, 255, 255, 0.94);
+            backdrop-filter: blur(4px);
+            border: 2px solid #cbd5e1;
+            border-radius: 16px;
+            padding: 10px 16px;
+            box-shadow: 0 6px 18px rgba(0, 0, 0, 0.14);
+            min-width: 310px;
+            max-width: 370px;
+        }
+        .kpi-box {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            text-align: center;
+            padding: 4px 8px;
+            background: #f8fafc;
+            border-radius: 10px;
+            border: 1px solid #e2e8f0;
+        }
+        .kpi-label {
+            font-size: clamp(10px, 1.05vh, 12px);
+            font-weight: 600;
+            color: #475569;
+            line-height: 1.2;
+            margin-bottom: 2px;
+        }
+        .kpi-value {
+            font-size: clamp(14px, 1.75vh, 20px);
+            font-weight: 800;
+            color: #0f172a;
+        }
+        .kpi-value.verde { color: #16a34a; }
+        .kpi-value.azul { color: #2563eb; }
+        .kpi-value.alarma { color: #dc2626; }
+
         /* Capa SVG panorámica al 100% */
         .svg-flechas {
             position: absolute;
@@ -158,6 +203,26 @@
     <div class="stage" id="escenario">
         <img src="/mapa-imagen" alt="Mapa Ames y Brión" class="mapa-img" id="img-mapa">
 
+        <!-- Resumen Global en tiempo real calculado exactamente desde /api/datos -->
+        <div class="resumen-central">
+            <div class="kpi-box">
+                <span class="kpi-label">Potencia Total Instalada</span>
+                <span class="kpi-value azul" id="kpi-potencia">- kW</span>
+            </div>
+            <div class="kpi-box">
+                <span class="kpi-label">Energía Generada Hoy</span>
+                <span class="kpi-value verde" id="kpi-hoy">- kWh</span>
+            </div>
+            <div class="kpi-box">
+                <span class="kpi-label">Energía Este Mes</span>
+                <span class="kpi-value verde" id="kpi-mes">- kWh</span>
+            </div>
+            <div class="kpi-box">
+                <span class="kpi-label">Alarmas Activas (7 días)</span>
+                <span class="kpi-value" id="kpi-alarmas">-</span>
+            </div>
+        </div>
+
         <svg class="svg-flechas" id="svg-lineas">
             <defs>
                 <marker id="punta-flecha" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto">
@@ -232,6 +297,27 @@
 
             capaTarjetas.innerHTML = "";
             svgLineas.innerHTML = svgLineas.querySelector("defs").outerHTML;
+
+            // Suma exacta con los campos reales de Huawei + Fronius del backend (capacity, day_power, month_power)
+            let potTotal = 0;
+            let hoyTotal = 0;
+            let mesTotal = 0;
+
+            plantasApi.forEach(p => {
+                potTotal += parseFloat(p.capacity) || 0;
+                hoyTotal += parseFloat(p.day_power) || 0;
+                mesTotal += parseFloat(p.month_power) || 0;
+            });
+
+            const totalAlarmas = alarmasApi.length;
+
+            document.getElementById("kpi-potencia").innerText = `${potTotal.toFixed(2)} kW`;
+            document.getElementById("kpi-hoy").innerText = `${hoyTotal.toFixed(2)} kWh`;
+            document.getElementById("kpi-mes").innerText = `${mesTotal.toFixed(2)} kWh`;
+
+            const elAlarma = document.getElementById("kpi-alarmas");
+            elAlarma.innerText = totalAlarmas;
+            elAlarma.className = totalAlarmas > 0 ? "kpi-value alarma" : "kpi-value verde";
 
             INSTALACIONES.forEach(inst => {
                 const datosPlanta = plantasApi.find(p =>
