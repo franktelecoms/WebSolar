@@ -44,60 +44,60 @@
         .btn-huawei { background: #cf0a2c; }
         .btn-fronius { background: #e2001a; }
 
-        /* Escenario ajustado al 100% de la pantalla sin scroll */
+        /* Escenario panorámico: ocupa el 100% del ancho de cualquier monitor */
         .stage {
             flex: 1;
-            width: 100%;
+            width: 100vw;
             height: calc(100vh - 46px);
-            display: flex;
-            justify-content: center;
-            align-items: center;
             position: relative;
+            background: #e9e6df;
             overflow: hidden;
         }
 
-        .mapa-wrapper {
-            position: relative;
-            width: min(100vw, calc((100vh - 46px) * (1152 / 864)));
-            height: min(calc(100vh - 46px), calc(100vw * (864 / 1152)));
-            background: #e9e6df;
+        /* Imagen del mapa centrada manteniendo proporción, dejando alas laterales amplias */
+        .mapa-img {
+            position: absolute;
+            top: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            height: 100%;
+            width: auto;
+            aspect-ratio: 1152 / 864;
+            object-fit: fill;
+            z-index: 1;
+            pointer-events: none;
         }
 
-        /* Imagen del mapa ocupando el 100% exacto del wrapper */
-        .mapa-img {
+        /* Capa que cubre toda la leyenda superior izquierda original */
+        .tapa-leyenda {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 39%;
+            height: 44%;
+            background: #e9e6df;
+            z-index: 2;
+            pointer-events: none;
+        }
+
+        /* Capa SVG panorámica sincronizada con el centro de la pantalla */
+        .svg-flechas {
             position: absolute;
             top: 0; left: 0;
             width: 100%; height: 100%;
-            object-fit: fill;
-            z-index: 1;
-        }
-
-        /* Capa que oculta la leyenda superior izquierda original */
-        .tapa-leyenda {
-            position: absolute;
-            top: 2%; left: 1.5%;
-            width: 31%; height: 32%;
-            background: #e9e6df;
-            z-index: 2;
-        }
-
-        /* Capa SVG para flechas radiales */
-        .svg-flechas {
-            position: absolute;
-            top: 0; left: 0; width: 100%; height: 100%;
             z-index: 3;
             pointer-events: none;
         }
 
-        /* Tarjetas redondeadas en anillo simétrico */
+        /* Tarjetas redondeadas aprovechando todo el ancho panorámico */
         .card-instalacion {
             position: absolute;
             z-index: 4;
             background: rgba(255, 255, 255, 0.96);
             border: 2.5px solid #16a34a;
             border-radius: 26px;
-            padding: clamp(4px, 0.65vh, 7px) clamp(10px, 1vw, 14px);
-            width: clamp(205px, 18.2vw, 310px);
+            padding: clamp(4px, 0.65vh, 7px) clamp(10px, 0.9vw, 14px);
+            width: clamp(205px, 16.5vw, 315px);
             box-shadow: 0 3px 10px rgba(0,0,0,0.16);
             text-align: center;
             transform: translate(-50%, -50%);
@@ -162,21 +162,19 @@
         </div>
     </div>
 
-    <div class="stage">
-        <div class="mapa-wrapper" id="contenedor-mapa">
-            <img src="/mapa-imagen" alt="Mapa Ames y Brión" class="mapa-img">
-            <div class="tapa-leyenda"></div>
+    <div class="stage" id="escenario">
+        <img src="/mapa-imagen" alt="Mapa Ames y Brión" class="mapa-img" id="img-mapa">
+        <div class="tapa-leyenda"></div>
 
-            <svg class="svg-flechas" id="svg-lineas">
-                <defs>
-                    <marker id="punta-flecha" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto">
-                        <path d="M0,0 L0,6 L7,3 z" fill="#dc2626" />
-                    </marker>
-                </defs>
-            </svg>
+        <svg class="svg-flechas" id="svg-lineas">
+            <defs>
+                <marker id="punta-flecha" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto">
+                    <path d="M0,0 L0,6 L7,3 z" fill="#dc2626" />
+                </marker>
+            </defs>
+        </svg>
 
-            <div id="capa-tarjetas"></div>
-        </div>
+        <div id="capa-tarjetas"></div>
     </div>
 
     <script>
@@ -194,49 +192,65 @@
             }
         }
 
-        // Anillo simétrico ordenado en sentido horario: 4 arriba, 5 derecha, 4 abajo, 4 izquierda
+        /**
+         * pinX, pinY: Porcentaje relativo a la IMAGEN DEL MAPA (1152x864) para exactitud total.
+         * cardX, cardY: Porcentaje relativo al ANCHO Y ALTO COMPLETO DEL MONITOR (100vw x stage).
+         */
         const INSTALACIONES = [
             // ARRIBA (4)
-            { id: 13, nombre: "13. Centro Transf. Brión",    keyword: "Transform",    pinX: 49.2, pinY: 60.4, cardX: 16.0, cardY: 8.5  },
-            { id: 2,  nombre: "2. ETAP de Lens",             keyword: "Lens",         pinX: 57.5, pinY: 39.6, cardX: 38.5, cardY: 7.5  },
-            { id: 1,  nombre: "1. EDAR Ameixenda",           keyword: "Ameixenda",    pinX: 69.8, pinY: 34.4, cardX: 61.5, cardY: 7.5  },
-            { id: 3,  nombre: "3. Centro Form. Emprego",     keyword: "Emprego",      pinX: 62.2, pinY: 55.5, cardX: 84.0, cardY: 8.5  },
+            { id: 13, nombre: "13. Centro Transf. Brión",    keyword: "Transform",    pinX: 49.2, pinY: 60.4, cardX: 22.0, cardY: 8.5  },
+            { id: 2,  nombre: "2. ETAP de Lens",             keyword: "Lens",         pinX: 57.5, pinY: 39.6, cardX: 41.0, cardY: 7.5  },
+            { id: 1,  nombre: "1. EDAR Ameixenda",           keyword: "Ameixenda",    pinX: 69.8, pinY: 34.4, cardX: 59.0, cardY: 7.5  },
+            { id: 3,  nombre: "3. Centro Form. Emprego",     keyword: "Emprego",      pinX: 62.2, pinY: 55.5, cardX: 78.0, cardY: 8.5  },
 
-            // DERECHA (5)
-            { id: 4,  nombre: "4. Pavillón Bertamiráns",     keyword: "Pavillón",     pinX: 63.3, pinY: 61.6, cardX: 89.2, cardY: 24.5 },
-            { id: 5,  nombre: "5. Campo Fútbol Bertamiráns", keyword: "Bertamiráns",  pinX: 64.8, pinY: 61.6, cardX: 90.2, cardY: 40.5 },
-            { id: 12, nombre: "12. Guardería A Madalena",    keyword: "Madalena",     pinX: 77.8, pinY: 66.6, cardX: 90.2, cardY: 56.5 },
-            { id: 11, nombre: "11. Piscina Milladoiro",      keyword: "Piscina Mill", pinX: 75.8, pinY: 66.3, cardX: 89.2, cardY: 72.5 },
-            { id: 10, nombre: "10. Campo Fútbol Milladoiro", keyword: "Fútbol Mill",  pinX: 74.2, pinY: 67.2, cardX: 85.5, cardY: 88.5 },
+            // DERECHA (5) -> Aprovechan el margen lateral derecho panorámico
+            { id: 4,  nombre: "4. Pavillón Bertamiráns",     keyword: "Pavillón",     pinX: 63.3, pinY: 61.6, cardX: 89.5, cardY: 24.5 },
+            { id: 5,  nombre: "5. Campo Fútbol Bertamiráns", keyword: "Bertamiráns",  pinX: 64.8, pinY: 61.6, cardX: 90.5, cardY: 40.5 },
+            { id: 12, nombre: "12. Guardería A Madalena",    keyword: "Madalena",     pinX: 77.8, pinY: 66.6, cardX: 90.5, cardY: 56.5 },
+            { id: 11, nombre: "11. Piscina Milladoiro",      keyword: "Piscina Mill", pinX: 75.8, pinY: 66.3, cardX: 89.5, cardY: 72.5 },
+            { id: 10, nombre: "10. Campo Fútbol Milladoiro", keyword: "Fútbol Mill",  pinX: 74.2, pinY: 67.2, cardX: 86.5, cardY: 88.5 },
 
             // ABAJO (4)
-            { id: 9,  nombre: "9. EDAR Milladoiro",          keyword: "EDAR Mill",    pinX: 72.5, pinY: 68.8, cardX: 63.5, cardY: 92.5 },
-            { id: 7,  nombre: "7. Piscina Municipal Ames",   keyword: "Piscina",      pinX: 66.0, pinY: 63.8, cardX: 41.5, cardY: 92.5 },
-            { id: 6,  nombre: "6. Guardería O Bosque",       keyword: "Bosque",       pinX: 64.4, pinY: 63.8, cardX: 19.5, cardY: 92.5 },
-            { id: 8,  nombre: "8. EDAR de Sisalde",          keyword: "Sisal",        pinX: 59.0, pinY: 68.0, cardX: 11.2, cardY: 78.5 },
+            { id: 9,  nombre: "9. EDAR Milladoiro",          keyword: "EDAR Mill",    pinX: 72.5, pinY: 68.8, cardX: 65.5, cardY: 92.5 },
+            { id: 7,  nombre: "7. Piscina Municipal Ames",   keyword: "Piscina",      pinX: 66.0, pinY: 63.8, cardX: 46.5, cardY: 92.5 },
+            { id: 6,  nombre: "6. Guardería O Bosque",       keyword: "Bosque",       pinX: 64.4, pinY: 63.8, cardX: 27.5, cardY: 92.5 },
+            { id: 8,  nombre: "8. EDAR de Sisalde",          keyword: "Sisal",        pinX: 59.0, pinY: 68.0, cardX: 11.5, cardY: 80.5 },
 
-            // IZQUIERDA (4)
-            { id: 18, nombre: "18. Escola Música Magariños", keyword: "Magariños",    pinX: 52.8, pinY: 61.5, cardX: 10.2, cardY: 63.5 },
-            { id: 17, nombre: "17. Pérgola Solar Brión",     keyword: "Pérgola",      pinX: 51.8, pinY: 63.0, cardX: 10.2, cardY: 48.5 },
-            { id: 16, nombre: "16. Centro Polivalente Brión",keyword: "Polivalente",  pinX: 50.3, pinY: 63.0, cardX: 10.2, cardY: 33.5 },
-            { id: 15, nombre: "15. Escola Infantil Brión",   keyword: "Infantil",     pinX: 52.2, pinY: 59.0, cardX: 11.5, cardY: 19.5 }
+            // IZQUIERDA (4) -> Aprovechan el margen lateral izquierdo panorámico
+            { id: 18, nombre: "18. Escola Música Magariños", keyword: "Magariños",    pinX: 52.8, pinY: 61.5, cardX: 10.0, cardY: 65.0 },
+            { id: 17, nombre: "17. Pérgola Solar Brión",     keyword: "Pérgola",      pinX: 51.8, pinY: 63.0, cardX: 10.0, cardY: 49.5 },
+            { id: 16, nombre: "16. Centro Polivalente Brión",keyword: "Polivalente",  pinX: 50.3, pinY: 63.0, cardX: 10.0, cardY: 34.0 },
+            { id: 15, nombre: "15. Escola Infantil Brión",   keyword: "Infantil",     pinX: 52.2, pinY: 59.0, cardX: 11.0, cardY: 19.0 }
         ];
+
+        let ultimoPayload = { plantas: [], equipos: [], alarmas: [] };
 
         async function cargarDatos(forzar = false) {
             try {
                 const res = await fetch(`/api/datos?forzar=${forzar}`);
                 const data = await res.json();
                 document.getElementById("ultima-act").innerText = `Actualizado: ${data.ultima_actualizacion} (${data.fuente})`;
-                renderizarMapa(data.plantas || [], data.equipos || [], data.alarmas || []);
+                ultimoPayload = {
+                    plantas: data.plantas || [],
+                    equipos: data.equipos || [],
+                    alarmas: data.alarmas || []
+                };
+                renderizarMapa();
             } catch (err) {
                 console.error("Error cargando API:", err);
-                renderizarMapa([], [], []);
+                renderizarMapa();
             }
         }
 
-        function renderizarMapa(plantasApi, equiposApi, alarmasApi) {
+        function renderizarMapa() {
+            const { plantas: plantasApi, equipos: equiposApi, alarmas: alarmasApi } = ultimoPayload;
             const capaTarjetas = document.getElementById("capa-tarjetas");
             const svgLineas = document.getElementById("svg-lineas");
+            const stage = document.getElementById("escenario");
+            const imgMapa = document.getElementById("img-mapa");
+
+            const stageRect = stage.getBoundingClientRect();
+            const imgRect = imgMapa.getBoundingClientRect();
 
             capaTarjetas.innerHTML = "";
             svgLineas.innerHTML = svgLineas.querySelector("defs").outerHTML;
@@ -249,7 +263,6 @@
                 const hoy = datosPlanta ? `${datosPlanta.day_power ?? 0} kWh` : "- kWh";
                 const cap = datosPlanta ? `${datosPlanta.capacity ?? 0} kW` : "- kW";
 
-                // Equipos asociados
                 let textoEquipos = "Sin equipos";
                 if (datosPlanta && datosPlanta.plantCode) {
                     const eqs = equiposApi.filter(e => String(e.stationCode) === String(datosPlanta.plantCode));
@@ -259,7 +272,6 @@
                     }
                 }
 
-                // Alarmas asociadas
                 let alarmasPlanta = [];
                 if (datosPlanta && datosPlanta.plantName) {
                     alarmasPlanta = alarmasApi.filter(a =>
@@ -273,11 +285,14 @@
                     ? `<span class="alarma-err">⚠️ ${alarmasPlanta.length}: ${alarmasPlanta[0].alarmName || "Aviso"}</span>`
                     : `<span class="alarma-ok">✓ Sin alarmas</span>`;
 
-                // Tarjeta HTML
+                // 1. Posición de tarjeta en pantalla panorámica (px)
+                const x1 = (inst.cardX / 100) * stageRect.width;
+                const y1 = (inst.cardY / 100) * stageRect.height;
+
                 const card = document.createElement("div");
                 card.className = `card-instalacion ${tieneAlarma ? "con-alarma" : ""}`;
-                card.style.left = `${inst.cardX}%`;
-                card.style.top = `${inst.cardY}%`;
+                card.style.left = `${x1}px`;
+                card.style.top = `${y1}px`;
                 card.innerHTML = `
                     <div class="card-title" title="${inst.nombre}">${inst.nombre}</div>
                     <div class="card-stats">
@@ -289,12 +304,15 @@
                 `;
                 capaTarjetas.appendChild(card);
 
-                // Flecha SVG
+                // 2. Posición exacta del círculo rojo sobre la imagen del mapa (px)
+                const x2 = (imgRect.left - stageRect.left) + (inst.pinX / 100) * imgRect.width;
+                const y2 = (imgRect.top - stageRect.top) + (inst.pinY / 100) * imgRect.height;
+
                 const line = document.createElementNS("http://www.w3.org/2000/svg", "line");
-                line.setAttribute("x1", `${inst.cardX}%`);
-                line.setAttribute("y1", `${inst.cardY}%`);
-                line.setAttribute("x2", `${inst.pinX}%`);
-                line.setAttribute("y2", `${inst.pinY}%`);
+                line.setAttribute("x1", x1);
+                line.setAttribute("y1", y1);
+                line.setAttribute("x2", x2);
+                line.setAttribute("y2", y2);
                 line.setAttribute("stroke", "#dc2626");
                 line.setAttribute("stroke-width", "1.6");
                 line.setAttribute("stroke-dasharray", "4,2");
@@ -303,8 +321,12 @@
             });
         }
 
+        window.addEventListener("resize", renderizarMapa);
         cargarDatos();
     </script>
+</body>
+</html>
+
 </body>
 </html>
 
