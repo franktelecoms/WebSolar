@@ -2,6 +2,7 @@ import os
 import ssl
 import time
 import datetime
+from pathlib import Path
 from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse
@@ -9,6 +10,8 @@ import pandas as pd
 import requests
 import math
 from requests.adapters import HTTPAdapter
+
+BASE_DIR = Path(__file__).resolve().parent
 
 app = FastAPI(title="FusionSolar + Fronius FullStack API")
 
@@ -222,7 +225,6 @@ def ejecutar_extraccion_fronius():
     alarmas_unificadas = []
 
     try:
-        # 1. OBTENER LISTA DE PLANTAS
         res_sys = requests.get(
             f"{FRONIUS_BASE_URL}/pvsystems",
             headers=headers,
@@ -248,7 +250,6 @@ def ejecutar_extraccion_fronius():
             sys_name = sys.get("name", "Planta Fronius")
             capacidad_kw = round(float(sys.get("peakPower") or 0) / 1000.0, 2)
 
-            # 2. ENERGÍA HOY, MES Y TOTAL (AggData)
             energia_hoy = 0.0
             energia_mes = 0.0
             energia_total = 0.0
@@ -290,7 +291,6 @@ def ejecutar_extraccion_fronius():
                 "fabricante": "Fronius",
             })
 
-            # 3. INVENTARIO DE EQUIPOS
             r_dev = requests.get(
                 f"{FRONIUS_BASE_URL}/pvsystems/{sys_id}/devices",
                 headers=headers,
@@ -309,7 +309,6 @@ def ejecutar_extraccion_fronius():
                         "fabricante": "Fronius",
                     })
 
-            # 4. ALARMAS / MENSAJES (ÚLTIMOS 7 DÍAS)
             r_msg = requests.get(
                 f"{FRONIUS_BASE_URL}/pvsystems/{sys_id}/messages",
                 headers=headers,
@@ -341,12 +340,29 @@ def ejecutar_extraccion_fronius():
 
 @app.api_route("/", methods=["GET", "HEAD"])
 def mostrar_web():
-    return FileResponse("index.html")
+    return FileResponse(BASE_DIR / "index.html")
 
 
-@app.get("/mapa")
+@app.api_route("/mapa", methods=["GET", "HEAD"])
 def mostrar_mapa():
-    return FileResponse("mapa.html")
+    ruta = BASE_DIR / "mapa.html"
+    if not ruta.exists():
+        raise HTTPException(status_code=404, detail="Falta subir mapa.html a la raíz del proyecto.")
+    return FileResponse(ruta)
+
+
+@app.get("/mapa-imagen")
+def obtener_imagen_mapa():
+    # Admite cualquier archivo que contenga "mapa" en su nombre (con cualquier extensión o doble extensión, excluyendo .html y .py)
+    extensiones_excluidas = {".html", ".htm", ".py", ".txt", ".md", ".json", ".css", ".js"}
+    for ruta in BASE_DIR.rglob("*"):
+        if (
+            ruta.is_file()
+            and "mapa" in ruta.name.lower()
+            and ruta.suffix.lower() not in extensiones_excluidas
+        ):
+            return FileResponse(ruta)
+    raise HTTPException(status_code=404, detail="Imagen del mapa no encontrada.")
 
 
 @app.get("/api/datos")
@@ -375,3 +391,4 @@ def obtener_datos(forzar: bool = False):
     CACHE["payload"] = resultado
     CACHE["timestamp"] = ahora
     return {**resultado, "fuente": "en vivo"}
+
