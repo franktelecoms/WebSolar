@@ -339,21 +339,28 @@ def ejecutar_extraccion_fronius():
 
 
 @app.api_route("/", methods=["GET", "HEAD"])
-def mostrar_web():
-    return FileResponse(BASE_DIR / "index.html")
+def mostrar_mapa_principal():
+    ruta_mapa = BASE_DIR / "mapa.html"
+    if not ruta_mapa.exists():
+        raise HTTPException(status_code=404, detail="Falta subir mapa.html a la raíz del proyecto.")
+    return FileResponse(ruta_mapa)
+
+
+@app.api_route("/tabla", methods=["GET", "HEAD"])
+def mostrar_tabla():
+    ruta_tabla = BASE_DIR / "index.html"
+    if not ruta_tabla.exists():
+        raise HTTPException(status_code=404, detail="Falta subir index.html a la raíz del proyecto.")
+    return FileResponse(ruta_tabla)
 
 
 @app.api_route("/mapa", methods=["GET", "HEAD"])
-def mostrar_mapa():
-    ruta = BASE_DIR / "mapa.html"
-    if not ruta.exists():
-        raise HTTPException(status_code=404, detail="Falta subir mapa.html a la raíz del proyecto.")
-    return FileResponse(ruta)
+def alias_mapa():
+    return mostrar_mapa_principal()
 
 
 @app.get("/mapa-imagen")
 def obtener_imagen_mapa():
-    # Admite cualquier archivo que contenga "mapa" en su nombre (con cualquier extensión o doble extensión, excluyendo .html y .py)
     extensiones_excluidas = {".html", ".htm", ".py", ".txt", ".md", ".json", ".css", ".js"}
     for ruta in BASE_DIR.rglob("*"):
         if (
@@ -391,4 +398,5 @@ def obtener_datos(forzar: bool = False):
     CACHE["payload"] = resultado
     CACHE["timestamp"] = ahora
     return {**resultado, "fuente": "en vivo"}
+
 
