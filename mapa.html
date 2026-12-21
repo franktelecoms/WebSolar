@@ -6,7 +6,6 @@
     <title>Mapa Fotovoltaico - Ames y Brión</title>
     <style>
         * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
-        
         html, body {
             width: 100vw;
             height: 100vh;
@@ -16,73 +15,73 @@
             display: flex;
             flex-direction: column;
         }
-        
+
+        /* Cabecera compacta */
         .header {
-            flex: 0 0 42px;
+            height: 46px;
+            flex-shrink: 0;
             display: flex;
             justify-content: space-between;
             align-items: center;
             background: #ffffff;
-            padding: 0 18px;
+            padding: 0 20px;
             box-shadow: 0 2px 6px rgba(0,0,0,0.08);
-            z-index: 50;
+            z-index: 20;
         }
         .header-left { display: flex; align-items: baseline; gap: 14px; }
-        .header h2 { font-size: 1.05rem; color: #111827; }
-        .header small { color: #6b7280; font-size: 0.78rem; }
+        .header h2 { font-size: 16px; color: #111827; }
+        .header small { font-size: 12px; color: #6b7280; }
+        .actions { display: flex; align-items: center; gap: 8px; }
+
         .btn {
             background: #2563eb; color: white; text-decoration: none;
-            padding: 5px 12px; border-radius: 6px; font-weight: 600; border: none; cursor: pointer;
-            font-size: 0.8rem; display: inline-block;
+            padding: 6px 12px; border-radius: 6px; font-weight: 600; font-size: 12px;
+            border: none; cursor: pointer; display: inline-flex; align-items: center; gap: 5px;
+            transition: opacity 0.15s;
         }
-        .btn:hover { background: #1d4ed8; }
-        .btn-secondary { background: #4b5563; margin-right: 6px; }
-        .btn-secondary:hover { background: #374151; }
+        .btn:hover { opacity: 0.9; }
+        .btn-tabla { background: #4b5563; }
+        .btn-huawei { background: #cf0a2c; }
+        .btn-fronius { background: #e2001a; }
 
+        /* Escenario ajustado al 100% de la pantalla sin scroll */
         .stage {
-            flex: 1 1 auto;
+            flex: 1;
             width: 100%;
-            height: calc(100vh - 42px);
+            height: calc(100vh - 46px);
             display: flex;
-            align-items: center;
             justify-content: center;
-            padding: 2px;
+            align-items: center;
+            position: relative;
             overflow: hidden;
         }
 
         .mapa-wrapper {
             position: relative;
-            aspect-ratio: 1152 / 864;
-            width: min(100%, calc((100vh - 46px) * (1152 / 864)));
-            height: min(100%, calc(100vw * (864 / 1152)));
+            width: min(100vw, calc((100vh - 46px) * (1152 / 864)));
+            height: min(calc(100vh - 46px), calc(100vw * (864 / 1152)));
             background: #e9e6df;
-            border-radius: 8px;
-            box-shadow: 0 4px 18px rgba(0,0,0,0.14);
-            overflow: hidden;
         }
 
+        /* Imagen del mapa ocupando el 100% exacto del wrapper */
         .mapa-img {
             position: absolute;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 100%;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
             object-fit: fill;
             z-index: 1;
         }
 
-        /* Tapa suavemente la leyenda original superior izquierda del mapa */
+        /* Capa que oculta la leyenda superior izquierda original */
         .tapa-leyenda {
             position: absolute;
-            top: 11%;
-            left: 1.5%;
-            width: 26%;
-            height: 43%;
-            background-color: #e9e6df;
+            top: 2%; left: 1.5%;
+            width: 31%; height: 32%;
+            background: #e9e6df;
             z-index: 2;
-            pointer-events: none;
         }
 
+        /* Capa SVG para flechas radiales */
         .svg-flechas {
             position: absolute;
             top: 0; left: 0; width: 100%; height: 100%;
@@ -90,74 +89,58 @@
             pointer-events: none;
         }
 
+        /* Tarjetas redondeadas en anillo simétrico */
         .card-instalacion {
             position: absolute;
             z-index: 4;
             background: rgba(255, 255, 255, 0.96);
             border: 2.5px solid #16a34a;
             border-radius: 26px;
-            padding: clamp(5px, 0.72vh, 9px) clamp(10px, 0.95vw, 15px);
-            width: clamp(195px, 18.2%, 285px);
-            box-shadow: 0 4px 12px rgba(0,0,0,0.20);
+            padding: clamp(4px, 0.65vh, 7px) clamp(10px, 1vw, 14px);
+            width: clamp(205px, 18.2vw, 310px);
+            box-shadow: 0 3px 10px rgba(0,0,0,0.16);
+            text-align: center;
             transform: translate(-50%, -50%);
-            transition: transform 0.18s ease, box-shadow 0.18s ease, z-index 0s;
-            cursor: default;
+            transition: transform 0.15s ease, box-shadow 0.15s ease;
         }
-        .card-instalacion.tiene-alarma {
+        .card-instalacion.con-alarma {
             border-color: #dc2626;
-            background: rgba(254, 242, 242, 0.98);
+            background: rgba(254, 242, 242, 0.97);
         }
         .card-instalacion:hover {
-            transform: translate(-50%, -50%) scale(1.16);
-            z-index: 40;
-            border-color: #2563eb;
-            background: #ffffff;
-            box-shadow: 0 12px 28px rgba(0,0,0,0.34);
+            transform: translate(-50%, -50%) scale(1.12);
+            z-index: 30;
+            box-shadow: 0 8px 22px rgba(0,0,0,0.28);
         }
+
         .card-title {
-            font-weight: 700;
+            font-weight: 800;
+            font-size: clamp(11px, 1.35vh, 17px);
             color: #111827;
-            margin-bottom: 2px;
             white-space: nowrap;
             overflow: hidden;
             text-overflow: ellipsis;
-            font-size: clamp(12.5px, 1.5vh, 16.5px);
-            text-align: center;
+            margin-bottom: 2px;
         }
         .card-stats {
             display: flex;
-            justify-content: space-around;
-            color: #1f2937;
+            justify-content: center;
+            gap: 10px;
+            font-size: clamp(10.5px, 1.25vh, 16px);
+            color: #374151;
             margin-bottom: 2px;
-            padding-bottom: 2px;
-            border-bottom: 1px solid #e5e7eb;
-            font-size: clamp(12px, 1.4vh, 15.5px);
         }
-        .stat-val { font-weight: 700; color: #16a34a; }
-
+        .stat-val { font-weight: 800; color: #16a34a; }
         .card-extra {
-            font-size: clamp(10.5px, 1.2vh, 13.5px);
-            line-height: 1.22;
+            font-size: clamp(9.5px, 1.08vh, 14px);
             color: #4b5563;
-            text-align: center;
-        }
-        .extra-equipos {
             white-space: nowrap;
             overflow: hidden;
             text-overflow: ellipsis;
-            margin-bottom: 1px;
+            line-height: 1.2;
         }
-        .extra-alarmas-ok {
-            color: #15803d;
-            font-weight: 600;
-        }
-        .extra-alarmas-alert {
-            color: #dc2626;
-            font-weight: 700;
-            white-space: nowrap;
-            overflow: hidden;
-            text-overflow: ellipsis;
-        }
+        .alarma-ok { color: #15803d; font-weight: 700; }
+        .alarma-err { color: #dc2626; font-weight: 800; }
     </style>
 </head>
 <body>
@@ -167,9 +150,15 @@
             <h2>Monitorización Comarcal: Ames y Brión</h2>
             <small id="ultima-act">Cargando datos en tiempo real...</small>
         </div>
-        <div>
-            <a href="/" class="btn btn-secondary">← Volver a Tabla</a>
-            <button onclick="cargarDatos(true)" class="btn">Actualizar</button>
+        <div class="actions">
+            <a href="/tabla" class="btn btn-tabla">📊 Ver Tablas</a>
+            <button type="button" class="btn btn-huawei" onclick="abrirPortalPopup('https://eu5.fusionsolar.huawei.com', 'FusionSolar_Huawei')">
+                ☀️ Portal Huawei
+            </button>
+            <button type="button" class="btn btn-fronius" onclick="abrirPortalPopup('https://www.solarweb.com', 'SolarWeb_Fronius')">
+                ⚡ Portal Fronius
+            </button>
+            <button type="button" class="btn" onclick="cargarDatos(true)">🔄 Actualizar</button>
         </div>
     </div>
 
@@ -177,14 +166,11 @@
         <div class="mapa-wrapper" id="contenedor-mapa">
             <img src="/mapa-imagen" alt="Mapa Ames y Brión" class="mapa-img">
             <div class="tapa-leyenda"></div>
-            
+
             <svg class="svg-flechas" id="svg-lineas">
                 <defs>
-                    <marker id="punta-flecha" markerWidth="9" markerHeight="9" refX="7" refY="3.5" orient="auto">
-                        <path d="M0,0 L0,7 L8.5,3.5 z" fill="#dc2626" />
-                    </marker>
-                    <marker id="punto-origen" markerWidth="7" markerHeight="7" refX="3.5" refY="3.5">
-                        <circle cx="3.5" cy="3.5" r="2.6" fill="#dc2626" />
+                    <marker id="punta-flecha" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto">
+                        <path d="M0,0 L0,6 L7,3 z" fill="#dc2626" />
                     </marker>
                 </defs>
             </svg>
@@ -194,24 +180,46 @@
     </div>
 
     <script>
+        function abrirPortalPopup(url, nombreVentana) {
+            const ancho = Math.min(1320, Math.round(window.screen.availWidth * 0.9));
+            const alto = Math.min(860, Math.round(window.screen.availHeight * 0.9));
+            const izquierda = Math.round((window.screen.availWidth - ancho) / 2);
+            const arriba = Math.round((window.screen.availHeight - alto) / 2);
+            const opciones = `width=${ancho},height=${alto},left=${izquierda},top=${arriba},resizable=yes,scrollbars=yes,status=yes`;
+            const popup = window.open(url, nombreVentana, opciones);
+            if (popup) {
+                popup.focus();
+            } else {
+                alert("El navegador ha bloqueado la ventana emergente. Permite los pop-ups para esta web.");
+            }
+        }
+
+        // Anillo simétrico ordenado en sentido horario: 4 arriba, 5 derecha, 4 abajo, 4 izquierda
         const INSTALACIONES = [
-            { id: 15, nombre: "15. Escola Infantil Brión",  keyword: "Infantil",    pinX: 52.70, pinY: 62.24, cardX: 22.0, cardY: 16.5 },
-            { id: 2,  nombre: "2. ETAP de Lens",            keyword: "Lens",        pinX: 60.31, pinY: 37.95, cardX: 41.0, cardY: 16.5 },
-            { id: 1,  nombre: "1. EDAR Ameixenda",          keyword: "Ameixenda",   pinX: 77.62, pinY: 31.70, cardX: 60.0, cardY: 16.5 },
-            { id: 3,  nombre: "3. Centro Form. Emprego",    keyword: "Emprego",     pinX: 67.01, pinY: 57.82, cardX: 86.5, cardY: 16.5 },
-            { id: 4,  nombre: "4. Pavillón Bertamiráns",    keyword: "Pavillón",    pinX: 68.70, pinY: 65.83, cardX: 89.5, cardY: 30.0 },
-            { id: 5,  nombre: "5. Campo Fútbol Bertamiráns",keyword: "Bertamiráns", pinX: 70.90, pinY: 65.70, cardX: 89.5, cardY: 43.5 },
-            { id: 6,  nombre: "6. Guardería O Bosque",      keyword: "Bosque",      pinX: 73.09, pinY: 65.57, cardX: 89.5, cardY: 57.0 },
-            { id: 12, nombre: "12. Guardería A Madalena",   keyword: "Madalena",    pinX: 88.51, pinY: 71.28, cardX: 89.5, cardY: 70.5 },
-            { id: 11, nombre: "11. Piscina Milladoiro",     keyword: "Piscina Mill",pinX: 85.42, pinY: 71.22, cardX: 88.5, cardY: 84.0 },
-            { id: 10, nombre: "10. Campo Fútbol Milladoiro",keyword: "Fútbol Mill", pinX: 83.51, pinY: 72.41, cardX: 73.0, cardY: 93.5 },
-            { id: 9,  nombre: "9. EDAR Milladoiro",         keyword: "EDAR Mill",   pinX: 81.22, pinY: 74.51, cardX: 54.0, cardY: 93.5 },
-            { id: 7,  nombre: "7. Piscina Municipal Ames",  keyword: "Piscina",     pinX: 72.00, pinY: 68.48, cardX: 35.0, cardY: 93.5 },
-            { id: 8,  nombre: "8. EDAR de Sisalde",         keyword: "Sisal",       pinX: 62.48, pinY: 73.12, cardX: 16.0, cardY: 93.5 },
-            { id: 18, nombre: "18. Escola Música Magariños",keyword: "Magariños",   pinX: 53.74, pinY: 65.79, cardX: 10.5, cardY: 78.0 },
-            { id: 17, nombre: "17. Pérgola Solar Brión",    keyword: "Pérgola",     pinX: 52.32, pinY: 67.60, cardX: 10.5, cardY: 62.5 },
-            { id: 16, nombre: "16. Centro Polivalente Brión",keyword: "Polivalente",pinX: 50.51, pinY: 67.23, cardX: 10.5, cardY: 47.0 },
-            { id: 13, nombre: "13. Centro Transf. Brión",   keyword: "Transform",   pinX: 49.12, pinY: 64.30, cardX: 10.5, cardY: 31.5 }
+            // ARRIBA (4)
+            { id: 13, nombre: "13. Centro Transf. Brión",    keyword: "Transform",    pinX: 49.2, pinY: 60.4, cardX: 16.0, cardY: 8.5  },
+            { id: 2,  nombre: "2. ETAP de Lens",             keyword: "Lens",         pinX: 57.5, pinY: 39.6, cardX: 38.5, cardY: 7.5  },
+            { id: 1,  nombre: "1. EDAR Ameixenda",           keyword: "Ameixenda",    pinX: 69.8, pinY: 34.4, cardX: 61.5, cardY: 7.5  },
+            { id: 3,  nombre: "3. Centro Form. Emprego",     keyword: "Emprego",      pinX: 62.2, pinY: 55.5, cardX: 84.0, cardY: 8.5  },
+
+            // DERECHA (5)
+            { id: 4,  nombre: "4. Pavillón Bertamiráns",     keyword: "Pavillón",     pinX: 63.3, pinY: 61.6, cardX: 89.2, cardY: 24.5 },
+            { id: 5,  nombre: "5. Campo Fútbol Bertamiráns", keyword: "Bertamiráns",  pinX: 64.8, pinY: 61.6, cardX: 90.2, cardY: 40.5 },
+            { id: 12, nombre: "12. Guardería A Madalena",    keyword: "Madalena",     pinX: 77.8, pinY: 66.6, cardX: 90.2, cardY: 56.5 },
+            { id: 11, nombre: "11. Piscina Milladoiro",      keyword: "Piscina Mill", pinX: 75.8, pinY: 66.3, cardX: 89.2, cardY: 72.5 },
+            { id: 10, nombre: "10. Campo Fútbol Milladoiro", keyword: "Fútbol Mill",  pinX: 74.2, pinY: 67.2, cardX: 85.5, cardY: 88.5 },
+
+            // ABAJO (4)
+            { id: 9,  nombre: "9. EDAR Milladoiro",          keyword: "EDAR Mill",    pinX: 72.5, pinY: 68.8, cardX: 63.5, cardY: 92.5 },
+            { id: 7,  nombre: "7. Piscina Municipal Ames",   keyword: "Piscina",      pinX: 66.0, pinY: 63.8, cardX: 41.5, cardY: 92.5 },
+            { id: 6,  nombre: "6. Guardería O Bosque",       keyword: "Bosque",       pinX: 64.4, pinY: 63.8, cardX: 19.5, cardY: 92.5 },
+            { id: 8,  nombre: "8. EDAR de Sisalde",          keyword: "Sisal",        pinX: 59.0, pinY: 68.0, cardX: 11.2, cardY: 78.5 },
+
+            // IZQUIERDA (4)
+            { id: 18, nombre: "18. Escola Música Magariños", keyword: "Magariños",    pinX: 52.8, pinY: 61.5, cardX: 10.2, cardY: 63.5 },
+            { id: 17, nombre: "17. Pérgola Solar Brión",     keyword: "Pérgola",      pinX: 51.8, pinY: 63.0, cardX: 10.2, cardY: 48.5 },
+            { id: 16, nombre: "16. Centro Polivalente Brión",keyword: "Polivalente",  pinX: 50.3, pinY: 63.0, cardX: 10.2, cardY: 33.5 },
+            { id: 15, nombre: "15. Escola Infantil Brión",   keyword: "Infantil",     pinX: 52.2, pinY: 59.0, cardX: 11.5, cardY: 19.5 }
         ];
 
         async function cargarDatos(forzar = false) {
@@ -229,43 +237,45 @@
         function renderizarMapa(plantasApi, equiposApi, alarmasApi) {
             const capaTarjetas = document.getElementById("capa-tarjetas");
             const svgLineas = document.getElementById("svg-lineas");
-            
+
             capaTarjetas.innerHTML = "";
             svgLineas.innerHTML = svgLineas.querySelector("defs").outerHTML;
 
             INSTALACIONES.forEach(inst => {
-                const datosPlanta = plantasApi.find(p => 
+                const datosPlanta = plantasApi.find(p =>
                     (p.plantName || "").toLowerCase().includes(inst.keyword.toLowerCase())
                 );
 
                 const hoy = datosPlanta ? `${datosPlanta.day_power ?? 0} kWh` : "- kWh";
                 const cap = datosPlanta ? `${datosPlanta.capacity ?? 0} kW` : "- kW";
-                const plantCode = datosPlanta ? datosPlanta.plantCode : null;
-                const plantNameReal = datosPlanta ? datosPlanta.plantName : inst.keyword;
 
-                const equiposPlanta = plantCode 
-                    ? equiposApi.filter(e => String(e.stationCode) === String(plantCode))
-                    : [];
-                
+                // Equipos asociados
                 let textoEquipos = "Sin equipos";
-                if (equiposPlanta.length > 0) {
-                    const nombresEq = equiposPlanta.map(e => e.devName || e.model || "Equipo").join(", ");
-                    textoEquipos = `(${equiposPlanta.length}) ${nombresEq}`;
+                if (datosPlanta && datosPlanta.plantCode) {
+                    const eqs = equiposApi.filter(e => String(e.stationCode) === String(datosPlanta.plantCode));
+                    if (eqs.length > 0) {
+                        const nombresEq = eqs.map(e => e.devName || e.model).join(", ");
+                        textoEquipos = `(${eqs.length}) ${nombresEq}`;
+                    }
                 }
 
-                const alarmasPlanta = alarmasApi.filter(a => 
-                    (plantCode && String(a.stationCode) === String(plantCode)) ||
-                    (a.stationName || "").toLowerCase().includes(inst.keyword.toLowerCase()) ||
-                    (a.stationName || "").toLowerCase().includes((plantNameReal || "").toLowerCase())
-                );
+                // Alarmas asociadas
+                let alarmasPlanta = [];
+                if (datosPlanta && datosPlanta.plantName) {
+                    alarmasPlanta = alarmasApi.filter(a =>
+                        (a.stationName || "").toLowerCase().includes(inst.keyword.toLowerCase()) ||
+                        (a.stationName || "") === datosPlanta.plantName
+                    );
+                }
 
                 const tieneAlarma = alarmasPlanta.length > 0;
-                const textoAlarma = tieneAlarma
-                    ? `⚠️ ${alarmasPlanta.length} alarma(s): ${alarmasPlanta[0].alarmName || "Aviso"}`
-                    : `✓ Sin alarmas`;
+                const htmlAlarma = tieneAlarma
+                    ? `<span class="alarma-err">⚠️ ${alarmasPlanta.length}: ${alarmasPlanta[0].alarmName || "Aviso"}</span>`
+                    : `<span class="alarma-ok">✓ Sin alarmas</span>`;
 
+                // Tarjeta HTML
                 const card = document.createElement("div");
-                card.className = `card-instalacion ${tieneAlarma ? "tiene-alarma" : ""}`;
+                card.className = `card-instalacion ${tieneAlarma ? "con-alarma" : ""}`;
                 card.style.left = `${inst.cardX}%`;
                 card.style.top = `${inst.cardY}%`;
                 card.innerHTML = `
@@ -274,23 +284,20 @@
                         <span>Pot: <b>${cap}</b></span>
                         <span>Hoy: <span class="stat-val">${hoy}</span></span>
                     </div>
-                    <div class="card-extra">
-                        <div class="extra-equipos" title="${textoEquipos}">🔌 <b>Eq:</b> ${textoEquipos}</div>
-                        <div class="${tieneAlarma ? 'extra-alarmas-alert' : 'extra-alarmas-ok'}" title="${textoAlarma}">
-                            ${textoAlarma}
-                        </div>
-                    </div>
+                    <div class="card-extra" title="${textoEquipos}">🔌 ${textoEquipos}</div>
+                    <div class="card-extra">${htmlAlarma}</div>
                 `;
                 capaTarjetas.appendChild(card);
 
+                // Flecha SVG
                 const line = document.createElementNS("http://www.w3.org/2000/svg", "line");
                 line.setAttribute("x1", `${inst.cardX}%`);
                 line.setAttribute("y1", `${inst.cardY}%`);
                 line.setAttribute("x2", `${inst.pinX}%`);
                 line.setAttribute("y2", `${inst.pinY}%`);
-                line.setAttribute("stroke", tieneAlarma ? "#b91c1c" : "#dc2626");
-                line.setAttribute("stroke-width", "1.8");
-                line.setAttribute("marker-start", "url(#punto-origen)");
+                line.setAttribute("stroke", "#dc2626");
+                line.setAttribute("stroke-width", "1.6");
+                line.setAttribute("stroke-dasharray", "4,2");
                 line.setAttribute("marker-end", "url(#punta-flecha)");
                 svgLineas.appendChild(line);
             });
@@ -300,3 +307,4 @@
     </script>
 </body>
 </html>
+
