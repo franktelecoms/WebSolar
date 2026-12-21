@@ -344,6 +344,11 @@ def mostrar_web():
     return FileResponse("index.html")
 
 
+@app.get("/mapa")
+def mostrar_mapa():
+    return FileResponse("mapa.html")
+
+
 @app.get("/api/datos")
 def obtener_datos(forzar: bool = False):
     print(f">>> Petición recibida en /api/datos (forzar={forzar})", flush=True)
@@ -370,4 +375,3 @@ def obtener_datos(forzar: bool = False):
     CACHE["payload"] = resultado
     CACHE["timestamp"] = ahora
     return {**resultado, "fuente": "en vivo"}
-
