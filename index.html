@@ -3,239 +3,300 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Monitorización FusionSolar</title>
+    <title>Monitorización Solar - Huawei FusionSolar & Fronius</title>
     <style>
+        :root {
+            --bg-color: #f3f4f6;
+            --card-bg: #ffffff;
+            --primary: #2563eb;
+            --primary-hover: #1d4ed8;
+            --huawei: #cf0a2c;
+            --huawei-hover: #a80823;
+            --fronius: #e2001a;
+            --fronius-hover: #b80015;
+            --mapa: #16a34a;
+            --mapa-hover: #15803d;
+            --text-main: #1f2937;
+            --text-muted: #6b7280;
+            --border: #e5e7eb;
+        }
         * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
-        body { background-color: #f3f4f6; color: #1f2937; padding: 24px; }
+        body { background-color: var(--bg-color); color: var(--text-main); padding: 20px; }
         .container { max-width: 1400px; margin: 0 auto; }
-        
-        .header {
-            display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 15px;
-            background: white; padding: 20px 28px; border-radius: 12px;
-            box-shadow: 0 2px 8px rgba(0,0,0,0.06); margin-bottom: 24px;
-        }
-        .header h1 { font-size: 1.5rem; color: #111827; margin-bottom: 4px; }
-        .status-text { font-size: 0.9rem; color: #6b7280; }
-        .status-badge {
-            display: inline-block; padding: 4px 10px; border-radius: 999px;
-            font-size: 0.8rem; font-weight: 600; background: #fee2e2; color: #b91c1c; margin-right: 8px;
-        }
-        .status-badge.connected { background: #dcfce7; color: #15803d; }
-        
-        .actions { display: flex; gap: 10px; align-items: center; }
-        .btn {
-            background: #2563eb; color: white; border: none; padding: 10px 18px;
-            border-radius: 8px; font-weight: 600; cursor: pointer; text-decoration: none;
-            font-size: 0.9rem; transition: background 0.2s; display: inline-flex; align-items: center; gap: 6px;
-        }
-        .btn:hover { background: #1d4ed8; }
-        .btn-mapa { background: #16a34a; }
-        .btn-mapa:hover { background: #15803d; }
 
-        .kpis {
+        /* Cabecera */
+        header {
+            display: flex; justify-content: space-between; align-items: center;
+            background: var(--card-bg); padding: 18px 25px; border-radius: 12px;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.06); margin-bottom: 20px; flex-wrap: wrap; gap: 15px;
+        }
+        header h1 { font-size: 1.45rem; color: #111827; }
+        .status-bar { font-size: 0.85rem; color: var(--text-muted); margin-top: 4px; }
+        .actions { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+
+        .btn {
+            background: var(--primary); color: white; border: none; padding: 10px 16px;
+            border-radius: 8px; font-weight: 600; cursor: pointer; text-decoration: none;
+            font-size: 0.9rem; display: inline-flex; align-items: center; gap: 6px;
+            transition: background 0.2s, transform 0.1s;
+        }
+        .btn:hover { background: var(--primary-hover); }
+        .btn:active { transform: scale(0.98); }
+        .btn-mapa { background: var(--mapa); }
+        .btn-mapa:hover { background: var(--mapa-hover); }
+        .btn-huawei { background: var(--huawei); }
+        .btn-huawei:hover { background: var(--huawei-hover); }
+        .btn-fronius { background: var(--fronius); }
+        .btn-fronius:hover { background: var(--fronius-hover); }
+
+        /* Tarjetas KPI Resumen */
+        .kpi-grid {
             display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-            gap: 18px; margin-bottom: 28px;
+            gap: 16px; margin-bottom: 24px;
         }
         .kpi-card {
-            background: white; padding: 20px; border-radius: 12px;
-            box-shadow: 0 2px 8px rgba(0,0,0,0.05); border-left: 4px solid #2563eb;
+            background: var(--card-bg); padding: 20px; border-radius: 12px;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.05); border-left: 5px solid var(--primary);
         }
-        .kpi-card h3 { font-size: 0.88rem; color: #6b7280; font-weight: 600; margin-bottom: 8px; }
-        .kpi-card .val { font-size: 1.6rem; font-weight: 700; color: #111827; }
+        .kpi-card.green { border-left-color: #16a34a; }
+        .kpi-card.orange { border-left-color: #ea580c; }
+        .kpi-card.red { border-left-color: #dc2626; }
+        .kpi-title { font-size: 0.85rem; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.5px; }
+        .kpi-value { font-size: 1.8rem; font-weight: 700; margin-top: 6px; color: #111827; }
 
+        /* Secciones y Tablas */
         .section {
-            background: white; padding: 22px 26px; border-radius: 12px;
-            box-shadow: 0 2px 8px rgba(0,0,0,0.05); margin-bottom: 24px; overflow-x: auto;
+            background: var(--card-bg); border-radius: 12px; padding: 20px;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.05); margin-bottom: 24px;
         }
-        .section h2 { font-size: 1.15rem; color: #111827; margin-bottom: 16px; }
-        table { width: 100%; border-collapse: collapse; text-align: left; font-size: 0.9rem; }
-        th { background: #f9fafb; color: #4b5563; font-weight: 600; padding: 12px 14px; border-bottom: 2px solid #e5e7eb; }
-        td { padding: 12px 14px; border-bottom: 1px solid #f3f4f6; color: #374151; }
-        tr:hover td { background: #f9fafb; }
-        .empty { text-align: center; color: #9ca3af; padding: 24px; }
-        .badge-sev { padding: 3px 8px; border-radius: 6px; font-size: 0.8rem; font-weight: 600; }
-        .sev-err { background: #fee2e2; color: #b91c1c; }
-        .sev-warn { background: #fef3c7; color: #b45309; }
+        .section h2 { font-size: 1.15rem; margin-bottom: 15px; color: #111827; border-bottom: 1px solid var(--border); padding-bottom: 10px; }
+        .table-responsive { overflow-x: auto; }
+        table { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
+        th, td { text-align: left; padding: 12px 14px; border-bottom: 1px solid var(--border); }
+        th { background-color: #f9fafb; font-weight: 600; color: #374151; }
+        tr:hover { background-color: #f9fafb; }
+
+        /* Etiquetas Fabricante y Estado */
+        .badge {
+            padding: 3px 8px; border-radius: 6px; font-size: 0.78rem; font-weight: 700; display: inline-block;
+        }
+        .badge-huawei { background: #fee2e2; color: #b91c1c; }
+        .badge-fronius { background: #ffedd5; color: #c2410c; }
+        .badge-ok { background: #dcfce7; color: #15803d; }
+        .badge-warn { background: #fef3c7; color: #b45309; }
+        .badge-err { background: #fee2e2; color: #b91c1c; }
     </style>
 </head>
 <body>
     <div class="container">
-        <div class="header">
+        <header>
             <div>
-                <h1>Panel Solar FusionSolar</h1>
-                <p class="status-text" id="ultima-actualizacion">Esperando datos...</p>
-                <div style="margin-top: 8px;">
-                    <span class="status-badge" id="estado-conexion">Sin conectar</span>
-                    <span class="status-text" id="mensaje-api">Conectando con la API de FusionSolar...</span>
-                </div>
+                <h1>Monitorización Fotovoltaica Unificada</h1>
+                <div class="status-bar" id="info-actualizacion">Cargando datos de Huawei FusionSolar y Fronius Solar.web...</div>
             </div>
             <div class="actions">
                 <a href="/mapa" class="btn btn-mapa">🗺️ Ver Mapa Comarcal</a>
-                <button class="btn" onclick="cargarDatos(true)">Actualizar ahora</button>
+                <button type="button" class="btn btn-huawei" onclick="abrirPortalPopup('https://eu5.fusionsolar.huawei.com', 'FusionSolar_Huawei')">
+                    ☀️ Portal Huawei
+                </button>
+                <button type="button" class="btn btn-fronius" onclick="abrirPortalPopup('https://www.solarweb.com', 'SolarWeb_Fronius')">
+                    ⚡ Portal Fronius
+                </button>
+                <button type="button" class="btn" onclick="cargarDatos(true)">🔄 Actualizar ahora</button>
             </div>
-        </div>
+        </header>
 
-        <div class="kpis">
+        <!-- Resumen KPIs -->
+        <div class="kpi-grid">
             <div class="kpi-card">
-                <h3>Plantas activas</h3>
-                <div class="val" id="kpi-plantas">-</div>
+                <div class="kpi-title">Potencia Total Instalada</div>
+                <div class="kpi-value" id="kpi-capacidad">- kW</div>
             </div>
-            <div class="kpi-card" style="border-left-color: #16a34a;">
-                <h3>Energía hoy (kWh)</h3>
-                <div class="val" id="kpi-hoy">-</div>
+            <div class="kpi-card green">
+                <div class="kpi-title">Energía Generada Hoy</div>
+                <div class="kpi-value" id="kpi-hoy">- kWh</div>
             </div>
-            <div class="kpi-card" style="border-left-color: #0891b2;">
-                <h3>Energía total (kWh)</h3>
-                <div class="val" id="kpi-total">-</div>
+            <div class="kpi-card orange">
+                <div class="kpi-title">Energía Este Mes</div>
+                <div class="kpi-value" id="kpi-mes">- kWh</div>
             </div>
-            <div class="kpi-card" style="border-left-color: #dc2626;">
-                <h3>Alarmas (7 días)</h3>
-                <div class="val" id="kpi-alarmas">-</div>
+            <div class="kpi-card red">
+                <div class="kpi-title">Alarmas Activas (7 días)</div>
+                <div class="kpi-value" id="kpi-alarmas">-</div>
             </div>
         </div>
 
+        <!-- Tabla de Plantas -->
         <div class="section">
-            <h2>Plantas Fotovoltaicas</h2>
-            <table>
-                <thead>
-                    <tr>
-                        <th>Nombre</th>
-                        <th>Código</th>
-                        <th>Capacidad (kW)</th>
-                        <th>Hoy (kWh)</th>
-                        <th>Mes (kWh)</th>
-                        <th>Total (kWh)</th>
-                    </tr>
-                </thead>
-                <tbody id="tabla-plantas">
-                    <tr><td colspan="6" class="empty">Sin datos</td></tr>
-                </tbody>
-            </table>
+            <h2>Instalaciones Fotovoltaicas</h2>
+            <div class="table-responsive">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Fabricante</th>
+                            <th>Instalación</th>
+                            <th>Potencia (kW)</th>
+                            <th>Hoy (kWh)</th>
+                            <th>Mes (kWh)</th>
+                            <th>Total (kWh)</th>
+                        </tr>
+                    </thead>
+                    <tbody id="tabla-plantas">
+                        <tr><td colspan="6">Cargando instalaciones...</td></tr>
+                    </tbody>
+                </table>
+            </div>
         </div>
 
+        <!-- Tabla de Equipos -->
         <div class="section">
             <h2>Inventario de Equipos</h2>
-            <table>
-                <thead>
-                    <tr>
-                        <th>Nombre</th>
-                        <th>Modelo</th>
-                        <th>Nº Serie (SN)</th>
-                        <th>Tipo ID</th>
-                        <th>Planta</th>
-                    </tr>
-                </thead>
-                <tbody id="tabla-equipos">
-                    <tr><td colspan="5" class="empty">Sin datos</td></tr>
-                </tbody>
-            </table>
+            <div class="table-responsive">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Fabricante</th>
+                            <th>Equipo</th>
+                            <th>Modelo</th>
+                            <th>Número de Serie (ESN)</th>
+                            <th>ID Planta</th>
+                        </tr>
+                    </thead>
+                    <tbody id="tabla-equipos">
+                        <tr><td colspan="5">Cargando equipos...</td></tr>
+                    </tbody>
+                </table>
+            </div>
         </div>
 
+        <!-- Tabla de Alarmas -->
         <div class="section">
-            <h2>Alarmas Recientes (Últimos 7 días)</h2>
-            <table>
-                <thead>
-                    <tr>
-                        <th>Planta</th>
-                        <th>Equipo</th>
-                        <th>Alarma</th>
-                        <th>Severidad</th>
-                    </tr>
-                </thead>
-                <tbody id="tabla-alarmas">
-                    <tr><td colspan="4" class="empty">Sin alarmas</td></tr>
-                </tbody>
-            </table>
+            <h2>Alarmas y Avisos (Últimos 7 días)</h2>
+            <div class="table-responsive">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Instalación</th>
+                            <th>Equipo</th>
+                            <th>Descripción de la Alarma</th>
+                            <th>Severidad</th>
+                        </tr>
+                    </thead>
+                    <tbody id="tabla-alarmas">
+                        <tr><td colspan="4">Cargando alarmas...</td></tr>
+                    </tbody>
+                </table>
+            </div>
         </div>
     </div>
 
     <script>
+        /**
+         * Abre la web oficial en una ventana emergente limpia y centrada.
+         * Al ser una ventana real del navegador, no sufre bloqueos X-Frame-Options
+         * y recuerda tus credenciales guardadas en Chrome/Edge/Safari.
+         */
+        function abrirPortalPopup(url, nombreVentana) {
+            const ancho = Math.min(1320, Math.round(window.screen.availWidth * 0.9));
+            const alto = Math.min(860, Math.round(window.screen.availHeight * 0.9));
+            const izquierda = Math.round((window.screen.availWidth - ancho) / 2);
+            const arriba = Math.round((window.screen.availHeight - alto) / 2);
+
+            const opciones = `width=${ancho},height=${alto},left=${izquierda},top=${arriba},resizable=yes,scrollbars=yes,status=yes`;
+            const popup = window.open(url, nombreVentana, opciones);
+
+            if (popup) {
+                popup.focus();
+            } else {
+                alert("El navegador ha bloqueado la ventana emergente. Por favor, permite los pop-ups para esta página.");
+            }
+        }
+
         async function cargarDatos(forzar = false) {
-            const badge = document.getElementById("estado-conexion");
-            const msgApi = document.getElementById("mensaje-api");
-            msgApi.innerText = "Conectando con la API de FusionSolar...";
+            const infoEl = document.getElementById("info-actualizacion");
+            if (forzar) infoEl.innerText = "Actualizando datos en vivo desde Huawei y Fronius...";
 
             try {
                 const res = await fetch(`/api/datos?forzar=${forzar}`);
-                if (!res.ok) throw new Error(`HTTP ${res.status}`);
                 const data = await res.json();
 
-                badge.innerText = "Conectado";
-                badge.classList.add("connected");
-                msgApi.innerText = `Datos cargados (${data.fuente})`;
-                document.getElementById("ultima-actualizacion").innerText = `Última actualización: ${data.ultima_actualizacion}`;
+                infoEl.innerText = `Última actualización: ${data.ultima_actualizacion} (Fuente: ${data.fuente})`;
 
                 const plantas = data.plantas || [];
                 const equipos = data.equipos || [];
                 const alarmas = data.alarmas || [];
 
-                // KPIs
-                document.getElementById("kpi-plantas").innerText = plantas.length;
-                const sumaHoy = plantas.reduce((acc, p) => acc + (parseFloat(p.day_power) || 0), 0);
-                const sumaTotal = plantas.reduce((acc, p) => acc + (parseFloat(p.total_power) || 0), 0);
-                document.getElementById("kpi-hoy").innerText = sumaHoy.toFixed(2);
-                document.getElementById("kpi-total").innerText = sumaTotal.toFixed(2);
+                // Calcular KPIs totales
+                let totalCap = 0, totalHoy = 0, totalMes = 0;
+                plantas.forEach(p => {
+                    totalCap += parseFloat(p.capacity || 0);
+                    totalHoy += parseFloat(p.day_power || 0);
+                    totalMes += parseFloat(p.month_power || 0);
+                });
+
+                document.getElementById("kpi-capacidad").innerText = `${totalCap.toFixed(2)} kW`;
+                document.getElementById("kpi-hoy").innerText = `${totalHoy.toFixed(2)} kWh`;
+                document.getElementById("kpi-mes").innerText = `${totalMes.toFixed(2)} kWh`;
                 document.getElementById("kpi-alarmas").innerText = alarmas.length;
 
-                // Tabla Plantas
+                // Renderizar Plantas
                 const tbodyPlantas = document.getElementById("tabla-plantas");
                 if (plantas.length === 0) {
-                    tbodyPlantas.innerHTML = '<tr><td colspan="6" class="empty">Sin datos</td></tr>';
+                    tbodyPlantas.innerHTML = `<tr><td colspan="6">No se encontraron instalaciones.</td></tr>`;
                 } else {
-                    tbodyPlantas.innerHTML = plantas.map(p => `
-                        <tr>
-                            <td><strong>${p.plantName || '-'}</strong></td>
-                            <td>${p.plantCode || '-'}</td>
-                            <td>${p.capacity ?? '-'}</td>
-                            <td>${p.day_power ?? '-'}</td>
-                            <td>${p.month_power ?? '-'}</td>
-                            <td>${p.total_power ?? '-'}</td>
-                        </tr>
-                    `).join("");
-                }
-
-                // Tabla Equipos
-                const mapPlantas = {};
-                plantas.forEach(p => { mapPlantas[p.plantCode] = p.plantName; });
-
-                const tbodyEquipos = document.getElementById("tabla-equipos");
-                if (equipos.length === 0) {
-                    tbodyEquipos.innerHTML = '<tr><td colspan="5" class="empty">Sin datos</td></tr>';
-                } else {
-                    tbodyEquipos.innerHTML = equipos.map(e => `
-                        <tr>
-                            <td><strong>${e.devName || '-'}</strong></td>
-                            <td>${e.model || e.invType || '-'}</td>
-                            <td>${e.esnCode || '-'}</td>
-                            <td>${e.devTypeId || '-'}</td>
-                            <td>${mapPlantas[e.stationCode] || e.stationCode || '-'}</td>
-                        </tr>
-                    `).join("");
-                }
-
-                // Tabla Alarmas
-                const tbodyAlarmas = document.getElementById("tabla-alarmas");
-                if (alarmas.length === 0) {
-                    tbodyAlarmas.innerHTML = '<tr><td colspan="4" class="empty">Sin alarmas</td></tr>';
-                } else {
-                    tbodyAlarmas.innerHTML = alarmas.map(a => {
-                        const esError = a.lev === 1 || a.severity === "Error";
-                        const textoSev = a.severity || (a.lev === 1 ? "Crítica" : "Aviso");
+                    tbodyPlantas.innerHTML = plantas.map(p => {
+                        const isFronius = (p.fabricante || "").toLowerCase() === "fronius";
+                        const badgeClass = isFronius ? "badge-fronius" : "badge-huawei";
                         return `
                             <tr>
-                                <td>${a.stationName || '-'}</td>
-                                <td>${a.devName || '-'}</td>
-                                <td>${a.alarmName || '-'}</td>
-                                <td><span class="badge-sev ${esError ? 'sev-err' : 'sev-warn'}">${textoSev}</span></td>
+                                <td><span class="badge ${badgeClass}">${p.fabricante || "Huawei"}</span></td>
+                                <td><strong>${p.plantName || "-"}</strong></td>
+                                <td>${p.capacity ?? 0} kW</td>
+                                <td><strong style="color:#16a34a;">${p.day_power ?? 0} kWh</strong></td>
+                                <td>${p.month_power ?? 0} kWh</td>
+                                <td>${p.total_power ?? 0} kWh</td>
                             </tr>
                         `;
                     }).join("");
                 }
 
+                // Renderizar Equipos
+                const tbodyEquipos = document.getElementById("tabla-equipos");
+                if (equipos.length === 0) {
+                    tbodyEquipos.innerHTML = `<tr><td colspan="5">No hay equipos registrados.</td></tr>`;
+                } else {
+                    tbodyEquipos.innerHTML = equipos.map(e => {
+                        const isFronius = (e.fabricante || "").toLowerCase() === "fronius";
+                        const badgeClass = isFronius ? "badge-fronius" : "badge-huawei";
+                        return `
+                            <tr>
+                                <td><span class="badge ${badgeClass}">${e.fabricante || "Huawei"}</span></td>
+                                <td><strong>${e.devName || "-"}</strong></td>
+                                <td>${e.model || "-"}</td>
+                                <td>${e.esnCode || "-"}</td>
+                                <td>${e.stationCode || "-"}</td>
+                            </tr>
+                        `;
+                    }).join("");
+                }
+
+                // Renderizar Alarmas
+                const tbodyAlarmas = document.getElementById("tabla-alarmas");
+                if (alarmas.length === 0) {
+                    tbodyAlarmas.innerHTML = `<tr><td colspan="4"><span class="badge badge-ok">✓ Sin alarmas en los últimos 7 días</span></td></tr>`;
+                } else {
+                    tbodyAlarmas.innerHTML = alarmas.map(a => `
+                        <tr>
+                            <td><strong>${a.stationName || "-"}</strong></td>
+                            <td>${a.devName || "-"}</td>
+                            <td>${a.alarmName || "-"}</td>
+                            <td><span class="badge badge-err">${a.severity || "Aviso"}</span></td>
+                        </tr>
+                    `).join("");
+                }
             } catch (err) {
-                badge.innerText = "Error de conexión";
-                badge.classList.remove("connected");
-                msgApi.innerText = `No se pudieron obtener datos: ${err.message}`;
+                console.error("Error obteniendo datos:", err);
+                infoEl.innerText = "Error al conectar con el servidor.";
             }
         }
 
@@ -243,3 +304,4 @@
     </script>
 </body>
 </html>
+
