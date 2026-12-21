@@ -44,52 +44,52 @@
         .btn-huawei { background: #cf0a2c; }
         .btn-fronius { background: #e2001a; }
 
-        /* Escenario panorámico: ocupa el 100% del ancho de cualquier monitor */
+        /* Escenario panorámico: 100% del ancho y alto útil */
         .stage {
             flex: 1;
-            width: 100vw;
+            width: 100%;
             height: calc(100vh - 46px);
             position: relative;
             background: #e9e6df;
             overflow: hidden;
         }
 
-        /* Imagen del mapa centrada manteniendo proporción, dejando alas laterales amplias */
+        /* Imagen estirada al 100% horizontal y verticalmente (sin mantener aspect-ratio 4:3) */
         .mapa-img {
             position: absolute;
-            top: 0;
-            left: 50%;
-            transform: translateX(-50%);
+            inset: 0;
+            width: 100%;
             height: 100%;
-            width: auto;
-            aspect-ratio: 1152 / 864;
+            max-width: none;
+            max-height: none;
             object-fit: fill;
             z-index: 1;
             pointer-events: none;
         }
 
-        /* Capa que cubre toda la leyenda superior izquierda original */
+        /* Capa que cubre toda la leyenda original (arriba a la izquierda) */
         .tapa-leyenda {
             position: absolute;
             top: 0;
             left: 0;
-            width: 39%;
-            height: 44%;
+            width: 36.5%;
+            height: 57%;
             background: #e9e6df;
             z-index: 2;
             pointer-events: none;
         }
 
-        /* Capa SVG panorámica sincronizada con el centro de la pantalla */
+        /* Capa SVG panorámica al 100% */
         .svg-flechas {
             position: absolute;
-            top: 0; left: 0;
-            width: 100%; height: 100%;
+            inset: 0;
+            width: 100%;
+            height: 100%;
             z-index: 3;
             pointer-events: none;
         }
 
-        /* Tarjetas redondeadas aprovechando todo el ancho panorámico */
+        /* Tarjetas redondeadas en anillo alrededor del mapa estirado */
         .card-instalacion {
             position: absolute;
             z-index: 4;
@@ -193,64 +193,51 @@
         }
 
         /**
-         * pinX, pinY: Porcentaje relativo a la IMAGEN DEL MAPA (1152x864) para exactitud total.
-         * cardX, cardY: Porcentaje relativo al ANCHO Y ALTO COMPLETO DEL MONITOR (100vw x stage).
+         * Como la imagen ocupa ahora el 100% del ancho y alto del escenario (inset: 0; object-fit: fill),
+         * tanto pinX/pinY como cardX/cardY usan exactamente el mismo sistema de coordenadas (0% a 100%).
          */
         const INSTALACIONES = [
             // ARRIBA (4)
-            { id: 13, nombre: "13. Centro Transf. Brión",    keyword: "Transform",    pinX: 49.2, pinY: 60.4, cardX: 22.0, cardY: 8.5  },
-            { id: 2,  nombre: "2. ETAP de Lens",             keyword: "Lens",         pinX: 57.5, pinY: 39.6, cardX: 41.0, cardY: 7.5  },
-            { id: 1,  nombre: "1. EDAR Ameixenda",           keyword: "Ameixenda",    pinX: 69.8, pinY: 34.4, cardX: 59.0, cardY: 7.5  },
-            { id: 3,  nombre: "3. Centro Form. Emprego",     keyword: "Emprego",      pinX: 62.2, pinY: 55.5, cardX: 78.0, cardY: 8.5  },
+            { id: 13, nombre: "13. Centro Transf. Brión",    keyword: "Transform",    pinX: 49.4, pinY: 63.3, cardX: 22.0, cardY: 8.5  },
+            { id: 2,  nombre: "2. ETAP de Lens",             keyword: "Lens",         pinX: 56.3, pinY: 42.9, cardX: 41.0, cardY: 7.5  },
+            { id: 1,  nombre: "1. EDAR Ameixenda",           keyword: "Ameixenda",    pinX: 67.3, pinY: 38.4, cardX: 59.0, cardY: 7.5  },
+            { id: 3,  nombre: "3. Centro Form. Emprego",     keyword: "Emprego",      pinX: 60.8, pinY: 59.4, cardX: 78.0, cardY: 8.5  },
 
-            // DERECHA (5) -> Aprovechan el margen lateral derecho panorámico
-            { id: 4,  nombre: "4. Pavillón Bertamiráns",     keyword: "Pavillón",     pinX: 63.3, pinY: 61.6, cardX: 89.5, cardY: 24.5 },
-            { id: 5,  nombre: "5. Campo Fútbol Bertamiráns", keyword: "Bertamiráns",  pinX: 64.8, pinY: 61.6, cardX: 90.5, cardY: 40.5 },
-            { id: 12, nombre: "12. Guardería A Madalena",    keyword: "Madalena",     pinX: 77.8, pinY: 66.6, cardX: 90.5, cardY: 56.5 },
-            { id: 11, nombre: "11. Piscina Milladoiro",      keyword: "Piscina Mill", pinX: 75.8, pinY: 66.3, cardX: 89.5, cardY: 72.5 },
-            { id: 10, nombre: "10. Campo Fútbol Milladoiro", keyword: "Fútbol Mill",  pinX: 74.2, pinY: 67.2, cardX: 86.5, cardY: 88.5 },
+            // DERECHA (5)
+            { id: 4,  nombre: "4. Pavillón Bertamiráns",     keyword: "Pavillón",     pinX: 61.9, pinY: 64.9, cardX: 89.5, cardY: 24.5 },
+            { id: 5,  nombre: "5. Campo Fútbol Bertamiráns", keyword: "Bertamiráns",  pinX: 63.3, pinY: 64.9, cardX: 90.5, cardY: 40.5 },
+            { id: 12, nombre: "12. Guardería A Madalena",    keyword: "Madalena",     pinX: 73.6, pinY: 70.9, cardX: 90.5, cardY: 56.5 },
+            { id: 11, nombre: "11. Piscina Milladoiro",      keyword: "Piscina Mill", pinX: 72.1, pinY: 70.5, cardX: 89.5, cardY: 72.5 },
+            { id: 10, nombre: "10. Campo Fútbol Milladoiro", keyword: "Fútbol Mill",  pinX: 70.6, pinY: 71.1, cardX: 86.5, cardY: 88.5 },
 
             // ABAJO (4)
-            { id: 9,  nombre: "9. EDAR Milladoiro",          keyword: "EDAR Mill",    pinX: 72.5, pinY: 68.8, cardX: 65.5, cardY: 92.5 },
-            { id: 7,  nombre: "7. Piscina Municipal Ames",   keyword: "Piscina",      pinX: 66.0, pinY: 63.8, cardX: 46.5, cardY: 92.5 },
-            { id: 6,  nombre: "6. Guardería O Bosque",       keyword: "Bosque",       pinX: 64.4, pinY: 63.8, cardX: 27.5, cardY: 92.5 },
-            { id: 8,  nombre: "8. EDAR de Sisalde",          keyword: "Sisal",        pinX: 59.0, pinY: 68.0, cardX: 11.5, cardY: 80.5 },
+            { id: 9,  nombre: "9. EDAR Milladoiro",          keyword: "EDAR Mill",    pinX: 69.2, pinY: 73.1, cardX: 65.5, cardY: 92.5 },
+            { id: 7,  nombre: "7. Piscina Municipal Ames",   keyword: "Piscina",      pinX: 63.3, pinY: 68.1, cardX: 46.5, cardY: 92.5 },
+            { id: 6,  nombre: "6. Guardería O Bosque",       keyword: "Bosque",       pinX: 61.9, pinY: 68.1, cardX: 27.5, cardY: 92.5 },
+            { id: 8,  nombre: "8. EDAR de Sisalde",          keyword: "Sisal",        pinX: 57.7, pinY: 72.4, cardX: 11.5, cardY: 80.5 },
 
-            // IZQUIERDA (4) -> Aprovechan el margen lateral izquierdo panorámico
-            { id: 18, nombre: "18. Escola Música Magariños", keyword: "Magariños",    pinX: 52.8, pinY: 61.5, cardX: 10.0, cardY: 65.0 },
-            { id: 17, nombre: "17. Pérgola Solar Brión",     keyword: "Pérgola",      pinX: 51.8, pinY: 63.0, cardX: 10.0, cardY: 49.5 },
-            { id: 16, nombre: "16. Centro Polivalente Brión",keyword: "Polivalente",  pinX: 50.3, pinY: 63.0, cardX: 10.0, cardY: 34.0 },
-            { id: 15, nombre: "15. Escola Infantil Brión",   keyword: "Infantil",     pinX: 52.2, pinY: 59.0, cardX: 11.0, cardY: 19.0 }
+            // IZQUIERDA (4)
+            { id: 18, nombre: "18. Escola Música Magariños", keyword: "Magariños",    pinX: 52.3, pinY: 65.8, cardX: 10.0, cardY: 65.0 },
+            { id: 17, nombre: "17. Pérgola Solar Brión",     keyword: "Pérgola",      pinX: 51.3, pinY: 67.3, cardX: 10.0, cardY: 49.5 },
+            { id: 16, nombre: "16. Centro Polivalente Brión",keyword: "Polivalente",  pinX: 49.9, pinY: 67.3, cardX: 10.0, cardY: 34.0 },
+            { id: 15, nombre: "15. Escola Infantil Brión",   keyword: "Infantil",     pinX: 51.6, pinY: 62.7, cardX: 11.0, cardY: 19.0 }
         ];
-
-        let ultimoPayload = { plantas: [], equipos: [], alarmas: [] };
 
         async function cargarDatos(forzar = false) {
             try {
                 const res = await fetch(`/api/datos?forzar=${forzar}`);
                 const data = await res.json();
                 document.getElementById("ultima-act").innerText = `Actualizado: ${data.ultima_actualizacion} (${data.fuente})`;
-                ultimoPayload = {
-                    plantas: data.plantas || [],
-                    equipos: data.equipos || [],
-                    alarmas: data.alarmas || []
-                };
-                renderizarMapa();
+                renderizarMapa(data.plantas || [], data.equipos || [], data.alarmas || []);
             } catch (err) {
                 console.error("Error cargando API:", err);
-                renderizarMapa();
+                renderizarMapa([], [], []);
             }
         }
 
-        function renderizarMapa() {
-            const { plantas: plantasApi, equipos: equiposApi, alarmas: alarmasApi } = ultimoPayload;
+        function renderizarMapa(plantasApi, equiposApi, alarmasApi) {
             const capaTarjetas = document.getElementById("capa-tarjetas");
             const svgLineas = document.getElementById("svg-lineas");
-            const stage = document.getElementById("escenario");
-            const imgMapa = document.getElementById("img-mapa");
-
-            const stageRect = stage.getBoundingClientRect();
-            const imgRect = imgMapa.getBoundingClientRect();
 
             capaTarjetas.innerHTML = "";
             svgLineas.innerHTML = svgLineas.querySelector("defs").outerHTML;
@@ -285,14 +272,11 @@
                     ? `<span class="alarma-err">⚠️ ${alarmasPlanta.length}: ${alarmasPlanta[0].alarmName || "Aviso"}</span>`
                     : `<span class="alarma-ok">✓ Sin alarmas</span>`;
 
-                // 1. Posición de tarjeta en pantalla panorámica (px)
-                const x1 = (inst.cardX / 100) * stageRect.width;
-                const y1 = (inst.cardY / 100) * stageRect.height;
-
+                // Tarjeta HTML
                 const card = document.createElement("div");
                 card.className = `card-instalacion ${tieneAlarma ? "con-alarma" : ""}`;
-                card.style.left = `${x1}px`;
-                card.style.top = `${y1}px`;
+                card.style.left = `${inst.cardX}%`;
+                card.style.top = `${inst.cardY}%`;
                 card.innerHTML = `
                     <div class="card-title" title="${inst.nombre}">${inst.nombre}</div>
                     <div class="card-stats">
@@ -304,15 +288,12 @@
                 `;
                 capaTarjetas.appendChild(card);
 
-                // 2. Posición exacta del círculo rojo sobre la imagen del mapa (px)
-                const x2 = (imgRect.left - stageRect.left) + (inst.pinX / 100) * imgRect.width;
-                const y2 = (imgRect.top - stageRect.top) + (inst.pinY / 100) * imgRect.height;
-
+                // Flecha SVG en porcentaje 100% sincronizado con la foto estirada
                 const line = document.createElementNS("http://www.w3.org/2000/svg", "line");
-                line.setAttribute("x1", x1);
-                line.setAttribute("y1", y1);
-                line.setAttribute("x2", x2);
-                line.setAttribute("y2", y2);
+                line.setAttribute("x1", `${inst.cardX}%`);
+                line.setAttribute("y1", `${inst.cardY}%`);
+                line.setAttribute("x2", `${inst.pinX}%`);
+                line.setAttribute("y2", `${inst.pinY}%`);
                 line.setAttribute("stroke", "#dc2626");
                 line.setAttribute("stroke-width", "1.6");
                 line.setAttribute("stroke-dasharray", "4,2");
@@ -321,12 +302,9 @@
             });
         }
 
-        window.addEventListener("resize", renderizarMapa);
         cargarDatos();
     </script>
 </body>
 </html>
 
-</body>
-</html>
 
