@@ -18,7 +18,7 @@
 
         /* Cabecera compacta */
         .header {
-            height: 46px;
+            height: 44px;
             flex-shrink: 0;
             display: flex;
             justify-content: space-between;
@@ -44,22 +44,23 @@
         .btn-huawei { background: #cf0a2c; }
         .btn-fronius { background: #e2001a; }
 
-        /* Escenario panorámico: 100% del ancho y alto útil */
+        /* Escenario panorámico */
         .stage {
             flex: 1;
-            width: 100%;
-            height: calc(100vh - 46px);
+            width: 100vw;
+            height: calc(100vh - 44px);
             position: relative;
             background: #e9e6df;
             overflow: hidden;
         }
 
-        /* Imagen estirada al 100% horizontal y verticalmente (sin mantener aspect-ratio 4:3) */
+        /* Imagen ampliada tanto en horizontal como en vertical (sobreescala vertical controlada para que no se achate) */
         .mapa-img {
             position: absolute;
-            inset: 0;
-            width: 100%;
-            height: 100%;
+            top: -11%;
+            left: -2%;
+            width: 104%;
+            height: 123%;
             max-width: none;
             max-height: none;
             object-fit: fill;
@@ -67,13 +68,13 @@
             pointer-events: none;
         }
 
-        /* Capa que cubre toda la leyenda original (arriba a la izquierda) */
+        /* Capa que cubre toda la leyenda original superior izquierda */
         .tapa-leyenda {
             position: absolute;
             top: 0;
             left: 0;
-            width: 36.5%;
-            height: 57%;
+            width: 35.5%;
+            height: 58%;
             background: #e9e6df;
             z-index: 2;
             pointer-events: none;
@@ -89,7 +90,7 @@
             pointer-events: none;
         }
 
-        /* Tarjetas redondeadas en anillo alrededor del mapa estirado */
+        /* Tarjetas redondeadas alrededor del mapa */
         .card-instalacion {
             position: absolute;
             z-index: 4;
@@ -193,34 +194,34 @@
         }
 
         /**
-         * Como la imagen ocupa ahora el 100% del ancho y alto del escenario (inset: 0; object-fit: fill),
-         * tanto pinX/pinY como cardX/cardY usan exactamente el mismo sistema de coordenadas (0% a 100%).
+         * Coordenadas calibradas para la imagen ampliada tanto en horizontal (104%) como en vertical (123%, top: -11%),
+         * recuperando la proporción vertical de los textos y manteniendo la comarca centrada.
          */
         const INSTALACIONES = [
             // ARRIBA (4)
-            { id: 13, nombre: "13. Centro Transf. Brión",    keyword: "Transform",    pinX: 49.4, pinY: 63.3, cardX: 22.0, cardY: 8.5  },
-            { id: 2,  nombre: "2. ETAP de Lens",             keyword: "Lens",         pinX: 56.3, pinY: 42.9, cardX: 41.0, cardY: 7.5  },
-            { id: 1,  nombre: "1. EDAR Ameixenda",           keyword: "Ameixenda",    pinX: 67.3, pinY: 38.4, cardX: 59.0, cardY: 7.5  },
-            { id: 3,  nombre: "3. Centro Form. Emprego",     keyword: "Emprego",      pinX: 60.8, pinY: 59.4, cardX: 78.0, cardY: 8.5  },
+            { id: 13, nombre: "13. Centro Transf. Brión",    keyword: "Transform",    pinX: 49.4, pinY: 66.9, cardX: 22.0, cardY: 8.5  },
+            { id: 2,  nombre: "2. ETAP de Lens",             keyword: "Lens",         pinX: 56.6, pinY: 41.8, cardX: 41.0, cardY: 7.5  },
+            { id: 1,  nombre: "1. EDAR Ameixenda",           keyword: "Ameixenda",    pinX: 68.0, pinY: 36.2, cardX: 59.0, cardY: 7.5  },
+            { id: 3,  nombre: "3. Centro Form. Emprego",     keyword: "Emprego",      pinX: 61.2, pinY: 62.1, cardX: 78.0, cardY: 8.5  },
 
             // DERECHA (5)
-            { id: 4,  nombre: "4. Pavillón Bertamiráns",     keyword: "Pavillón",     pinX: 61.9, pinY: 64.9, cardX: 89.5, cardY: 24.5 },
-            { id: 5,  nombre: "5. Campo Fútbol Bertamiráns", keyword: "Bertamiráns",  pinX: 63.3, pinY: 64.9, cardX: 90.5, cardY: 40.5 },
-            { id: 12, nombre: "12. Guardería A Madalena",    keyword: "Madalena",     pinX: 73.6, pinY: 70.9, cardX: 90.5, cardY: 56.5 },
-            { id: 11, nombre: "11. Piscina Milladoiro",      keyword: "Piscina Mill", pinX: 72.1, pinY: 70.5, cardX: 89.5, cardY: 72.5 },
-            { id: 10, nombre: "10. Campo Fútbol Milladoiro", keyword: "Fútbol Mill",  pinX: 70.6, pinY: 71.1, cardX: 86.5, cardY: 88.5 },
+            { id: 4,  nombre: "4. Pavillón Bertamiráns",     keyword: "Pavillón",     pinX: 62.4, pinY: 68.8, cardX: 89.5, cardY: 24.5 },
+            { id: 5,  nombre: "5. Campo Fútbol Bertamiráns", keyword: "Bertamiráns",  pinX: 63.8, pinY: 68.8, cardX: 90.5, cardY: 40.5 },
+            { id: 12, nombre: "12. Guardería A Madalena",    keyword: "Madalena",     pinX: 74.5, pinY: 76.2, cardX: 90.5, cardY: 56.5 },
+            { id: 11, nombre: "11. Piscina Milladoiro",      keyword: "Piscina Mill", pinX: 73.0, pinY: 75.7, cardX: 89.5, cardY: 72.5 },
+            { id: 10, nombre: "10. Campo Fútbol Milladoiro", keyword: "Fútbol Mill",  pinX: 71.4, pinY: 76.5, cardX: 86.5, cardY: 88.5 },
 
             // ABAJO (4)
-            { id: 9,  nombre: "9. EDAR Milladoiro",          keyword: "EDAR Mill",    pinX: 69.2, pinY: 73.1, cardX: 65.5, cardY: 92.5 },
-            { id: 7,  nombre: "7. Piscina Municipal Ames",   keyword: "Piscina",      pinX: 63.3, pinY: 68.1, cardX: 46.5, cardY: 92.5 },
-            { id: 6,  nombre: "6. Guardería O Bosque",       keyword: "Bosque",       pinX: 61.9, pinY: 68.1, cardX: 27.5, cardY: 92.5 },
-            { id: 8,  nombre: "8. EDAR de Sisalde",          keyword: "Sisal",        pinX: 57.7, pinY: 72.4, cardX: 11.5, cardY: 80.5 },
+            { id: 9,  nombre: "9. EDAR Milladoiro",          keyword: "EDAR Mill",    pinX: 70.0, pinY: 78.9, cardX: 65.5, cardY: 92.5 },
+            { id: 7,  nombre: "7. Piscina Municipal Ames",   keyword: "Piscina",      pinX: 63.8, pinY: 72.8, cardX: 46.5, cardY: 92.5 },
+            { id: 6,  nombre: "6. Guardería O Bosque",       keyword: "Bosque",       pinX: 62.4, pinY: 72.8, cardX: 27.5, cardY: 92.5 },
+            { id: 8,  nombre: "8. EDAR de Sisalde",          keyword: "Sisal",        pinX: 58.0, pinY: 78.1, cardX: 11.5, cardY: 80.5 },
 
             // IZQUIERDA (4)
-            { id: 18, nombre: "18. Escola Música Magariños", keyword: "Magariños",    pinX: 52.3, pinY: 65.8, cardX: 10.0, cardY: 65.0 },
-            { id: 17, nombre: "17. Pérgola Solar Brión",     keyword: "Pérgola",      pinX: 51.3, pinY: 67.3, cardX: 10.0, cardY: 49.5 },
-            { id: 16, nombre: "16. Centro Polivalente Brión",keyword: "Polivalente",  pinX: 49.9, pinY: 67.3, cardX: 10.0, cardY: 34.0 },
-            { id: 15, nombre: "15. Escola Infantil Brión",   keyword: "Infantil",     pinX: 51.6, pinY: 62.7, cardX: 11.0, cardY: 19.0 }
+            { id: 18, nombre: "18. Escola Música Magariños", keyword: "Magariños",    pinX: 52.4, pinY: 69.9, cardX: 10.0, cardY: 65.0 },
+            { id: 17, nombre: "17. Pérgola Solar Brión",     keyword: "Pérgola",      pinX: 51.4, pinY: 71.8, cardX: 10.0, cardY: 49.5 },
+            { id: 16, nombre: "16. Centro Polivalente Brión",keyword: "Polivalente",  pinX: 49.9, pinY: 71.8, cardX: 10.0, cardY: 34.0 },
+            { id: 15, nombre: "15. Escola Infantil Brión",   keyword: "Infantil",     pinX: 51.7, pinY: 66.1, cardX: 11.0, cardY: 19.0 }
         ];
 
         async function cargarDatos(forzar = false) {
@@ -288,7 +289,7 @@
                 `;
                 capaTarjetas.appendChild(card);
 
-                // Flecha SVG en porcentaje 100% sincronizado con la foto estirada
+                // Flecha SVG recalibrada al 100% con el zoom vertical
                 const line = document.createElementNS("http://www.w3.org/2000/svg", "line");
                 line.setAttribute("x1", `${inst.cardX}%`);
                 line.setAttribute("y1", `${inst.cardY}%`);
@@ -306,5 +307,6 @@
     </script>
 </body>
 </html>
+
 
 
