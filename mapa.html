@@ -54,7 +54,7 @@
             overflow: hidden;
         }
 
-        /* Imagen ampliada tanto en horizontal como en vertical (sobreescala vertical controlada para que no se achate) */
+        /* Imagen ampliada en horizontal y vertical con proporción natural legible */
         .mapa-img {
             position: absolute;
             top: -11%;
@@ -194,34 +194,33 @@
         }
 
         /**
-         * Coordenadas calibradas para la imagen ampliada tanto en horizontal (104%) como en vertical (123%, top: -11%),
-         * recuperando la proporción vertical de los textos y manteniendo la comarca centrada.
+         * Coordenadas medidas al píxel exacto sobre el renderizado real de tu pantalla.
          */
         const INSTALACIONES = [
             // ARRIBA (4)
-            { id: 13, nombre: "13. Centro Transf. Brión",    keyword: "Transform",    pinX: 49.4, pinY: 66.9, cardX: 22.0, cardY: 8.5  },
-            { id: 2,  nombre: "2. ETAP de Lens",             keyword: "Lens",         pinX: 56.6, pinY: 41.8, cardX: 41.0, cardY: 7.5  },
-            { id: 1,  nombre: "1. EDAR Ameixenda",           keyword: "Ameixenda",    pinX: 68.0, pinY: 36.2, cardX: 59.0, cardY: 7.5  },
-            { id: 3,  nombre: "3. Centro Form. Emprego",     keyword: "Emprego",      pinX: 61.2, pinY: 62.1, cardX: 78.0, cardY: 8.5  },
+            { id: 13, nombre: "13. Centro Transf. Brión",    keyword: "Transform",    pinX: 49.10, pinY: 67.13, cardX: 22.0, cardY: 8.5  },
+            { id: 2,  nombre: "2. ETAP de Lens",             keyword: "Lens",         pinX: 60.87, pinY: 35.72, cardX: 41.0, cardY: 7.5  },
+            { id: 1,  nombre: "1. EDAR Ameixenda",           keyword: "Ameixenda",    pinX: 78.70, pinY: 28.32, cardX: 59.0, cardY: 7.5  },
+            { id: 3,  nombre: "3. Centro Form. Emprego",     keyword: "Emprego",      pinX: 67.66, pinY: 60.62, cardX: 78.0, cardY: 8.5  },
 
             // DERECHA (5)
-            { id: 4,  nombre: "4. Pavillón Bertamiráns",     keyword: "Pavillón",     pinX: 62.4, pinY: 68.8, cardX: 89.5, cardY: 24.5 },
-            { id: 5,  nombre: "5. Campo Fútbol Bertamiráns", keyword: "Bertamiráns",  pinX: 63.8, pinY: 68.8, cardX: 90.5, cardY: 40.5 },
-            { id: 12, nombre: "12. Guardería A Madalena",    keyword: "Madalena",     pinX: 74.5, pinY: 76.2, cardX: 90.5, cardY: 56.5 },
-            { id: 11, nombre: "11. Piscina Milladoiro",      keyword: "Piscina Mill", pinX: 73.0, pinY: 75.7, cardX: 89.5, cardY: 72.5 },
-            { id: 10, nombre: "10. Campo Fútbol Milladoiro", keyword: "Fútbol Mill",  pinX: 71.4, pinY: 76.5, cardX: 86.5, cardY: 88.5 },
+            { id: 4,  nombre: "4. Pavillón Bertamiráns",     keyword: "Pavillón",     pinX: 69.44, pinY: 70.10, cardX: 89.5, cardY: 24.5 },
+            { id: 5,  nombre: "5. Campo Fútbol Bertamiráns", keyword: "Bertamiráns",  pinX: 73.97, pinY: 69.96, cardX: 90.5, cardY: 40.5 },
+            { id: 12, nombre: "12. Guardería A Madalena",    keyword: "Madalena",     pinX: 84.97, pinY: 78.32, cardX: 90.5, cardY: 56.5 },
+            { id: 11, nombre: "11. Piscina Milladoiro",      keyword: "Piscina Mill", pinX: 83.92, pinY: 52.18, cardX: 89.5, cardY: 72.5 },
+            { id: 10, nombre: "10. Campo Fútbol Milladoiro", keyword: "Fútbol Mill",  pinX: 82.62, pinY: 56.75, cardX: 86.5, cardY: 88.5 },
 
             // ABAJO (4)
-            { id: 9,  nombre: "9. EDAR Milladoiro",          keyword: "EDAR Mill",    pinX: 70.0, pinY: 78.9, cardX: 65.5, cardY: 92.5 },
-            { id: 7,  nombre: "7. Piscina Municipal Ames",   keyword: "Piscina",      pinX: 63.8, pinY: 72.8, cardX: 46.5, cardY: 92.5 },
-            { id: 6,  nombre: "6. Guardería O Bosque",       keyword: "Bosque",       pinX: 62.4, pinY: 72.8, cardX: 27.5, cardY: 92.5 },
-            { id: 8,  nombre: "8. EDAR de Sisalde",          keyword: "Sisal",        pinX: 58.0, pinY: 78.1, cardX: 11.5, cardY: 80.5 },
+            { id: 9,  nombre: "9. EDAR Milladoiro",          keyword: "EDAR Mill",    pinX: 82.59, pinY: 81.02, cardX: 65.5, cardY: 92.5 },
+            { id: 7,  nombre: "7. Piscina Municipal Ames",   keyword: "Piscina",      pinX: 73.01, pinY: 73.94, cardX: 46.5, cardY: 92.5 },
+            { id: 6,  nombre: "6. Guardería O Bosque",       keyword: "Bosque",       pinX: 70.79, pinY: 73.48, cardX: 27.5, cardY: 92.5 },
+            { id: 8,  nombre: "8. EDAR de Sisalde",          keyword: "Sisal",        pinX: 62.98, pinY: 79.72, cardX: 11.5, cardY: 80.5 },
 
             // IZQUIERDA (4)
-            { id: 18, nombre: "18. Escola Música Magariños", keyword: "Magariños",    pinX: 52.4, pinY: 69.9, cardX: 10.0, cardY: 65.0 },
-            { id: 17, nombre: "17. Pérgola Solar Brión",     keyword: "Pérgola",      pinX: 51.4, pinY: 71.8, cardX: 10.0, cardY: 49.5 },
-            { id: 16, nombre: "16. Centro Polivalente Brión",keyword: "Polivalente",  pinX: 49.9, pinY: 71.8, cardX: 10.0, cardY: 34.0 },
-            { id: 15, nombre: "15. Escola Infantil Brión",   keyword: "Infantil",     pinX: 51.7, pinY: 66.1, cardX: 11.0, cardY: 19.0 }
+            { id: 18, nombre: "18. Escola Música Magariños", keyword: "Magariños",    pinX: 54.06, pinY: 70.22, cardX: 10.0, cardY: 65.0 },
+            { id: 17, nombre: "17. Pérgola Solar Brión",     keyword: "Pérgola",      pinX: 52.35, pinY: 72.08, cardX: 10.0, cardY: 49.5 },
+            { id: 16, nombre: "16. Centro Polivalente Brión",keyword: "Polivalente",  pinX: 50.29, pinY: 71.50, cardX: 10.0, cardY: 34.0 },
+            { id: 15, nombre: "15. Escola Infantil Brión",   keyword: "Infantil",     pinX: 53.06, pinY: 65.97, cardX: 11.0, cardY: 19.0 }
         ];
 
         async function cargarDatos(forzar = false) {
@@ -289,7 +288,7 @@
                 `;
                 capaTarjetas.appendChild(card);
 
-                // Flecha SVG recalibrada al 100% con el zoom vertical
+                // Flecha SVG al centro exacto de cada círculo numerado
                 const line = document.createElementNS("http://www.w3.org/2000/svg", "line");
                 line.setAttribute("x1", `${inst.cardX}%`);
                 line.setAttribute("y1", `${inst.cardY}%`);
@@ -307,6 +306,5 @@
     </script>
 </body>
 </html>
-
 
 
